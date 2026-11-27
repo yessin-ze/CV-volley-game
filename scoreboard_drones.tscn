@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scoreboard_drones.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b7bekle1v4unx" path="res://sprites/scoreboard_drones.png" id="2_drones"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_frame0"]
+atlas = ExtResource("2_drones")
+region = Rect2(0, 0, 48, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_frame1"]
+atlas = ExtResource("2_drones")
+region = Rect2(48, 0, 48, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_frame2"]
+atlas = ExtResource("2_drones")
+region = Rect2(96, 0, 48, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_frame3"]
+atlas = ExtResource("2_drones")
+region = Rect2(144, 0, 48, 28)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_drones"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_frame0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_frame1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_frame2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_frame3")
+}],
+"loop": true,
+"name": &"hover",
+"speed": 12.0
+}]
+
+[node name="ScoreboardDrones" type="Node2D"]
+z_index = 20
+position = Vector2(0, -370)
+script = ExtResource("1_script")
+
+[node name="BoardRoot" type="Node2D" parent="."]
+scale = Vector2(5, 5)
+
+[node name="DroneBoard" type="AnimatedSprite2D" parent="BoardRoot"]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_drones")
+animation = &"hover"
+autoplay = "hover"
+
+[node name="LeftDigits" type="Node2D" parent="BoardRoot"]
+position = Vector2(-8.5, 4.5)
+
+[node name="Tens" type="Sprite2D" parent="BoardRoot/LeftDigits"]
+visible = false
+texture_filter = 1
+position = Vector2(-2, 0)
+
+[node name="Ones" type="Sprite2D" parent="BoardRoot/LeftDigits"]
+texture_filter = 1
+
+[node name="RightDigits" type="Node2D" parent="BoardRoot"]
+position = Vector2(8.5, 4.5)
+
+[node name="Tens" type="Sprite2D" parent="BoardRoot/RightDigits"]
+visible = false
+texture_filter = 1
+position = Vector2(-2, 0)
+
+[node name="Ones" type="Sprite2D" parent="BoardRoot/RightDigits"]
+texture_filter = 1

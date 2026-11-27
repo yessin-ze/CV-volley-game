@@ -1,0 +1,317 @@
+[gd_scene format=3 uid="uid://clrds586dj77l"]
+
+[ext_resource type="PackedScene" uid="uid://dy116qblxcikk" path="res://player.tscn" id="1_7bmlv"]
+[ext_resource type="Script" uid="uid://df2w7qwco366a" path="res://wednesday_noon.gd" id="1_xfcnk"]
+[ext_resource type="Texture2D" uid="uid://dxdmnmyacohb" path="res://assets/court_background.png" id="2_bg"]
+[ext_resource type="Script" path="res://UDPController.gd" id="2_qusjv"]
+[ext_resource type="PackedScene" uid="uid://7duu62d8kyyv" path="res://maker2D.tscn" id="3_5qnjj"]
+[ext_resource type="Texture2D" uid="uid://cmdn4uudgwokj" path="res://assets/mainmenu_background.png" id="4_2oxar"]
+[ext_resource type="PackedScene" uid="uid://bwapob4ln16cs" path="res://ball.tscn" id="5_3psxe"]
+[ext_resource type="PackedScene" uid="uid://dy7ln2bivbghy" path="res://bot.tscn" id="6_bmp2p"]
+[ext_resource type="PackedScene" path="res://player_violet.tscn" id="7_violet"]
+[ext_resource type="PackedScene" path="res://bot_orange.tscn" id="8_orange"]
+[ext_resource type="PackedScene" path="res://scoreboard_drones.tscn" id="9_drones"]
+[ext_resource type="PackedScene" path="res://serve_drone.tscn" id="10_serve_drone"]
+[ext_resource type="PackedScene" path="res://main_menu.tscn" id="11_main_menu"]
+[ext_resource type="PackedScene" path="res://combo_meter.tscn" id="12_combo_meter"]
+[ext_resource type="Script" path="res://pause_menu.gd" id="13_pause_menu"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(1024, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(40, 600)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_match_panel"]
+content_margin_left = 20.0
+content_margin_top = 18.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+bg_color = Color(0.0392157, 0.054902, 0.101961, 0.94)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.32, 0.38, 0.52, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="wednesday-noon" type="Node2D" unique_id=734765837]
+script = ExtResource("1_xfcnk")
+
+[node name="UDPController" type="Node2D" parent="." unique_id=2096226405]
+script = ExtResource("2_qusjv")
+
+[node name="Background" type="Sprite2D" parent="." unique_id=1613087096]
+z_index = -10
+texture = ExtResource("2_bg")
+
+[node name="Sprite2D" type="Sprite2D" parent="Background" unique_id=1833396622]
+position = Vector2(0, -574)
+texture = ExtResource("4_2oxar")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1666524154]
+position = Vector2(0, -572)
+
+[node name="MainMenu" parent="." instance=ExtResource("11_main_menu")]
+position = Vector2(0, -572)
+
+[node name="Boundaries" type="StaticBody2D" parent="." unique_id=2144994842]
+
+[node name="Floor" type="CollisionShape2D" parent="Boundaries" unique_id=414016896]
+position = Vector2(2, 206)
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="LeftWall" type="CollisionShape2D" parent="Boundaries" unique_id=550534977]
+position = Vector2(-532, 0)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="CollisionShape2D" parent="Boundaries" unique_id=1702503528]
+position = Vector2(532, 0)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="LeftFront" parent="." unique_id=509182679 instance=ExtResource("3_5qnjj")]
+position = Vector2(-14, 186)
+
+[node name="RightBack" parent="." unique_id=1867364107 instance=ExtResource("3_5qnjj")]
+position = Vector2(511, 186)
+
+[node name="RightFront2" parent="." unique_id=1830663507 instance=ExtResource("3_5qnjj")]
+position = Vector2(50, 186)
+
+[node name="backleft" parent="." unique_id=1060600293 instance=ExtResource("3_5qnjj")]
+position = Vector2(-511, 186)
+
+[node name="spitermaker" parent="." unique_id=872375783 instance=ExtResource("3_5qnjj")]
+position = Vector2(-236, 188)
+
+[node name="spliter_redside" type="Marker2D" parent="." unique_id=1604210962]
+position = Vector2(259, 186)
+
+[node name="Ball" parent="." unique_id=417772405 instance=ExtResource("5_3psxe")]
+position = Vector2(-102, 39)
+
+[node name="Player2" parent="." unique_id=482303184 instance=ExtResource("7_violet")]
+position = Vector2(-100, 181)
+scale = Vector2(4.5, 4.5)
+ball = NodePath("../Ball")
+is_in_front = true
+player_id = 2
+teammate = NodePath("../Player1")
+split_marker = NodePath("../spitermaker")
+
+[node name="bot" parent="." unique_id=1129719073 instance=ExtResource("6_bmp2p")]
+position = Vector2(100, 179)
+ball = NodePath("../Ball")
+is_in_front = true
+teammate = NodePath("../bot2")
+split_marker = NodePath("../spliter_redside")
+
+[node name="bot2" parent="." unique_id=2131121226 instance=ExtResource("8_orange")]
+position = Vector2(365, 179)
+ball = NodePath("../Ball")
+teammate = NodePath("../bot")
+split_marker = NodePath("../spliter_redside")
+
+[node name="Player1" parent="." unique_id=538844779 instance=ExtResource("1_7bmlv")]
+position = Vector2(-350, 179)
+scale = Vector2(4.5, 4.5)
+ball = NodePath("../Ball")
+teammate = NodePath("../Player2")
+split_marker = NodePath("../spitermaker")
+
+[node name="ScoreboardDrones" parent="." unique_id=168038971 instance=ExtResource("9_drones")]
+
+[node name="ServeDrone" parent="." unique_id=1239343672 instance=ExtResource("10_serve_drone")]
+
+[node name="ComboMeterLeft" parent="." instance=ExtResource("12_combo_meter")]
+position = Vector2(-425, -150)
+side = "LEFT"
+
+[node name="ComboMeterRight" parent="." instance=ExtResource("12_combo_meter")]
+position = Vector2(425, -150)
+side = "RIGHT"
+
+[node name="MatchOverUI" type="CanvasLayer" parent="." unique_id=1936488883]
+layer = 10
+visible = false
+
+[node name="Overlay" type="Control" parent="MatchOverUI" unique_id=254998650]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="MatchOverUI/Overlay" unique_id=4506845]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -36.0
+offset_right = 200.0
+offset_bottom = 152.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_match_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MatchOverUI/Overlay/Panel" unique_id=388096517]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="WinnerLabel" type="Label" parent="MatchOverUI/Overlay/Panel/VBox" unique_id=2046846684]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "BLUE TEAM WINS!"
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="MatchOverUI/Overlay/Panel/VBox" unique_id=529430733]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+text = "FIRST TO 12 MATCH COMPLETE"
+horizontal_alignment = 1
+
+[node name="RematchButton" type="Button" parent="MatchOverUI/Overlay/Panel/VBox" unique_id=907821442]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "PLAY AGAIN  (SPACE / ENTER)"
+
+[node name="MainMenuButton" type="Button" parent="MatchOverUI/Overlay/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "MAIN MENU"
+
+[node name="ControlsHUD" type="CanvasLayer" parent="."]
+layer = 5
+visible = false
+
+[node name="BottomBar" type="ColorRect" parent="ControlsHUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.0392157, 0.054902, 0.101961, 0.82)
+
+[node name="HBox" type="HBoxContainer" parent="ControlsHUD/BottomBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_right = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="LeftControls" type="Label" parent="ControlsHUD/BottomBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.72, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "P1 (BLU): C Rec / X Blk / V Spk   |   P2 (VIO): I Rec / O Blk / P Spk"
+vertical_alignment = 1
+
+[node name="RightControls" type="Label" parent="ControlsHUD/BottomBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.72, 0.56, 1)
+theme_override_font_sizes/font_size = 12
+text = "RED TEAM: AI BOTS"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ReadyPrompt" type="Label" parent="ControlsHUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 18.0
+offset_right = 240.0
+offset_bottom = 50.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.1, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "HOLD RECEIVE STANCE TO START!  (0/2 READY)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 15
+visible = false
+script = ExtResource("13_pause_menu")
+
+[node name="Overlay" type="Control" parent="PauseMenu"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="PauseMenu/Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.06, 0.65)
+
+[node name="Panel" type="PanelContainer" parent="PauseMenu/Overlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -105.0
+offset_right = 180.0
+offset_bottom = 105.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_match_panel")
+
+[node name="VBox" type="VBoxContainer" parent="PauseMenu/Overlay/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="PauseMenu/Overlay/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PauseMenu/Overlay/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "RESUME  (ESC)"
+
+[node name="RestartButton" type="Button" parent="PauseMenu/Overlay/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "RESTART MATCH"
+
+[node name="MainMenuButton" type="Button" parent="PauseMenu/Overlay/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "MAIN MENU"

@@ -1,0 +1,21 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+.mono/
+bin/
+obj/
+
+# Build / export artifacts (publish via GitHub Releases instead)
+dist/
+export_templates/
+
+# Python CV controller environment
+CV_for_volley-game/venv/
+**/__pycache__/
+*.pyc
+
+# Local IDE / AI tool configs & MCP addon
+.agents/
+.claude/
+.mcp.json
+addons/godot_mcp/

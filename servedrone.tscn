@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://dh2mhmoi228ab"]
+
+[ext_resource type="Texture2D" uid="uid://b7bekle1v4unx" path="res://sprites/scoreboard_drones.png" id="1_kd7hn"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yl2o0"]
+atlas = ExtResource("1_kd7hn")
+region = Rect2(0, 0, 16, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ew8nv"]
+atlas = ExtResource("1_kd7hn")
+region = Rect2(48, 0, 16, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rr0lr"]
+atlas = ExtResource("1_kd7hn")
+region = Rect2(96, 0, 16, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_na54k"]
+atlas = ExtResource("1_kd7hn")
+region = Rect2(144, 0, 16, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tvw8u"]
+atlas = ExtResource("1_kd7hn")
+region = Rect2(176, 0, 16, 7)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_rw433"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yl2o0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ew8nv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rr0lr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_na54k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tvw8u")
+}],
+"loop": 1,
+"name": &"drone",
+"speed": 9.0
+}]
+
+[node name="servedrone" type="Node2D" unique_id=1305770156]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=241080107]
+sprite_frames = SubResource("SpriteFrames_rw433")
+animation = &"drone"
+autoplay = "drone"
+frame_progress = 0.3632263

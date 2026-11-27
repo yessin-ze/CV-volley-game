@@ -1,0 +1,523 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main_menu.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_logo_card"]
+bg_color = Color(0.0392157, 0.054902, 0.101961, 0.88)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.92, 0.96, 1, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 28.0
+content_margin_top = 18.0
+content_margin_right = 28.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_normal"]
+bg_color = Color(0.423529, 0.360784, 0.941176, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.14, 0.12, 0.38, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_hover"]
+bg_color = Color(0.51, 0.45, 1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.92, 0.96, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play4p_normal"]
+bg_color = Color(0.93, 0.35, 0.14, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.38, 0.12, 0.06, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play4p_hover"]
+bg_color = Color(1, 0.45, 0.22, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.96, 0.98, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(0.0588235, 0.0862745, 0.160784, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.32, 0.4, 0.56, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0.11, 0.16, 0.28, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.92, 0.96, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal_panel"]
+bg_color = Color(0.0392157, 0.054902, 0.101961, 0.96)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.38, 0.48, 0.68, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 26.0
+content_margin_top = 22.0
+content_margin_right = 26.0
+content_margin_bottom = 22.0
+
+[node name="MainMenu" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="SkyBackdrop" type="ColorRect" parent="."]
+z_index = -11
+offset_left = -520.0
+offset_top = -310.0
+offset_right = 520.0
+offset_bottom = 304.0
+mouse_filter = 2
+color = Color(0.368627, 0.658824, 0.952941, 1)
+
+[node name="CloudsLayer" type="Node2D" parent="."]
+z_index = -9
+
+[node name="Cloud1" type="Node2D" parent="CloudsLayer"]
+position = Vector2(-360, -180)
+
+[node name="Shadow" type="ColorRect" parent="CloudsLayer/Cloud1"]
+offset_left = -44.0
+offset_top = 4.0
+offset_right = 44.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.75, 0.89, 1, 0.85)
+
+[node name="Base" type="ColorRect" parent="CloudsLayer/Cloud1"]
+offset_left = -40.0
+offset_top = -6.0
+offset_right = 40.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 1, 0.95)
+
+[node name="Top" type="ColorRect" parent="CloudsLayer/Cloud1"]
+offset_left = -20.0
+offset_top = -18.0
+offset_right = 16.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.98, 0.99, 1, 1)
+
+[node name="Cloud2" type="Node2D" parent="CloudsLayer"]
+position = Vector2(290, -210)
+scale = Vector2(0.85, 0.85)
+
+[node name="Shadow" type="ColorRect" parent="CloudsLayer/Cloud2"]
+offset_left = -44.0
+offset_top = 4.0
+offset_right = 44.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.75, 0.89, 1, 0.85)
+
+[node name="Base" type="ColorRect" parent="CloudsLayer/Cloud2"]
+offset_left = -40.0
+offset_top = -6.0
+offset_right = 40.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 1, 0.95)
+
+[node name="Top" type="ColorRect" parent="CloudsLayer/Cloud2"]
+offset_left = -16.0
+offset_top = -18.0
+offset_right = 20.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.98, 0.99, 1, 1)
+
+[node name="Cloud3" type="Node2D" parent="CloudsLayer"]
+position = Vector2(-120, 190)
+scale = Vector2(1.15, 1.15)
+
+[node name="Shadow" type="ColorRect" parent="CloudsLayer/Cloud3"]
+offset_left = -44.0
+offset_top = 4.0
+offset_right = 44.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.75, 0.89, 1, 0.85)
+
+[node name="Base" type="ColorRect" parent="CloudsLayer/Cloud3"]
+offset_left = -40.0
+offset_top = -6.0
+offset_right = 40.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 1, 0.95)
+
+[node name="Top" type="ColorRect" parent="CloudsLayer/Cloud3"]
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.98, 0.99, 1, 1)
+
+[node name="Cloud4" type="Node2D" parent="CloudsLayer"]
+position = Vector2(380, 145)
+scale = Vector2(0.95, 0.95)
+
+[node name="Shadow" type="ColorRect" parent="CloudsLayer/Cloud4"]
+offset_left = -44.0
+offset_top = 4.0
+offset_right = 44.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.75, 0.89, 1, 0.85)
+
+[node name="Base" type="ColorRect" parent="CloudsLayer/Cloud4"]
+offset_left = -40.0
+offset_top = -6.0
+offset_right = 40.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 1, 0.95)
+
+[node name="Top" type="ColorRect" parent="CloudsLayer/Cloud4"]
+offset_left = -22.0
+offset_top = -16.0
+offset_right = 12.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.98, 0.99, 1, 1)
+
+[node name="Cloud5" type="Node2D" parent="CloudsLayer"]
+position = Vector2(-410, 60)
+scale = Vector2(0.75, 0.75)
+
+[node name="Shadow" type="ColorRect" parent="CloudsLayer/Cloud5"]
+offset_left = -44.0
+offset_top = 4.0
+offset_right = 44.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.75, 0.89, 1, 0.85)
+
+[node name="Base" type="ColorRect" parent="CloudsLayer/Cloud5"]
+offset_left = -40.0
+offset_top = -6.0
+offset_right = 40.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.95, 0.98, 1, 0.95)
+
+[node name="Top" type="ColorRect" parent="CloudsLayer/Cloud5"]
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 18.0
+offset_bottom = -4.0
+mouse_filter = 2
+color = Color(0.98, 0.99, 1, 1)
+
+[node name="MenuRoot" type="Control" parent="."]
+z_index = 25
+offset_left = -512.0
+offset_top = -286.0
+offset_right = 512.0
+offset_bottom = 286.0
+
+[node name="MuteButton" type="Button" parent="MenuRoot"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 948.0
+offset_top = 20.0
+offset_right = 1004.0
+offset_bottom = 76.0
+tooltip_text = "Mute Music"
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+icon_alignment = 1
+
+[node name="LogoContainer" type="PanelContainer" parent="MenuRoot"]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 60.0
+offset_right = 782.0
+offset_bottom = 212.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_logo_card")
+
+[node name="VBox" type="VBoxContainer" parent="MenuRoot/LogoContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="KickerLabel" type="Label" parent="MenuRoot/LogoContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "2V2 ARCADE VOLLEYBALL"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="MenuRoot/LogoContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.12, 0.25, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 44
+text = "WEDNESDAY NOON"
+horizontal_alignment = 1
+
+[node name="AccentRow" type="HBoxContainer" parent="MenuRoot/LogoContainer/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="LeftAccent" type="ColorRect" parent="MenuRoot/LogoContainer/VBox/AccentRow"]
+custom_minimum_size = Vector2(90, 6)
+layout_mode = 2
+color = Color(0.423529, 0.360784, 0.941176, 1)
+
+[node name="MidDot" type="ColorRect" parent="MenuRoot/LogoContainer/VBox/AccentRow"]
+custom_minimum_size = Vector2(18, 6)
+layout_mode = 2
+color = Color(0.92, 0.96, 1, 1)
+
+[node name="RightAccent" type="ColorRect" parent="MenuRoot/LogoContainer/VBox/AccentRow"]
+custom_minimum_size = Vector2(90, 6)
+layout_mode = 2
+color = Color(1, 0.368627, 0.141176, 1)
+
+[node name="ButtonStack" type="VBoxContainer" parent="MenuRoot"]
+layout_mode = 0
+offset_left = 332.0
+offset_top = 250.0
+offset_right = 692.0
+offset_bottom = 486.0
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="PlayButton" type="Button" parent="MenuRoot/ButtonStack"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_play_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_play_hover")
+text = "PLAY  •  2V2 VS BOTS"
+
+[node name="Play4PButton" type="Button" parent="MenuRoot/ButtonStack"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_play4p_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_play4p_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_play4p_hover")
+text = "PLAY  •  2V2 (4 PLAYERS)"
+
+[node name="SecondaryRow" type="HBoxContainer" parent="MenuRoot/ButtonStack"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HowToPlayButton" type="Button" parent="MenuRoot/ButtonStack/SecondaryRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+text = "HOW TO PLAY"
+
+[node name="AboutButton" type="Button" parent="MenuRoot/ButtonStack/SecondaryRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+text = "ABOUT"
+
+[node name="FooterHint" type="Label" parent="MenuRoot"]
+layout_mode = 0
+offset_left = 262.0
+offset_top = 516.0
+offset_right = 762.0
+offset_bottom = 544.0
+theme_override_colors/font_color = Color(0.08, 0.16, 0.3, 0.85)
+theme_override_font_sizes/font_size = 13
+text = "PRESS PLAY TO DROP DOWN TO THE COURT"
+horizontal_alignment = 1
+
+[node name="HowToPlayModal" type="ColorRect" parent="MenuRoot"]
+visible = false
+layout_mode = 0
+offset_right = 1024.0
+offset_bottom = 572.0
+color = Color(0.03, 0.05, 0.1, 0.65)
+
+[node name="Panel" type="PanelContainer" parent="MenuRoot/HowToPlayModal"]
+layout_mode = 0
+offset_left = 182.0
+offset_top = 74.0
+offset_right = 842.0
+offset_bottom = 498.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MenuRoot/HowToPlayModal/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Header" type="Label" parent="MenuRoot/HowToPlayModal/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "HOW TO PLAY"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="MenuRoot/HowToPlayModal/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "MATCH RULES:
+• First team to 12 points wins the match.
+• After every point, scoreboard drones display the score.
+• The team that lost the point gets the next serve.
+
+BLUE TEAM (LEFT):
+• Player 1 (Blue):   [C] Receive   [X] Block   [V] Spike
+• Player 2 (Violet): [I] Receive   [O] Block   [P] Spike
+• [SPACE] Swap Blue team zones
+
+RED TEAM (RIGHT — IN 4-PLAYER MODE):
+• Player 3 (Red):    [J] Receive   [K] Block   [L] Spike
+• Player 4 (Orange): [←] Receive   [↓] Block   [→] Spike  (or Numpad 1/2/3)
+• [RIGHT SHIFT] Swap Red team zones"
+autowrap_mode = 2
+
+[node name="CloseButton" type="Button" parent="MenuRoot/HowToPlayModal/Panel/VBox"]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "CLOSE"
+
+[node name="AboutModal" type="ColorRect" parent="MenuRoot"]
+visible = false
+layout_mode = 0
+offset_right = 1024.0
+offset_bottom = 572.0
+color = Color(0.03, 0.05, 0.1, 0.65)
+
+[node name="Panel" type="PanelContainer" parent="MenuRoot/AboutModal"]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 152.0
+offset_right = 782.0
+offset_bottom = 420.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MenuRoot/AboutModal/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Header" type="Label" parent="MenuRoot/AboutModal/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.56, 0.36, 1)
+theme_override_font_sizes/font_size = 24
+text = "ABOUT WEDNESDAY NOON"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="MenuRoot/AboutModal/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "WEDNESDAY NOON is a 2v2 arcade pixel-art volleyball game built in Godot 4 with keyboard and computer-vision pose controls.
+
+(Temporary placeholder UI — ready to customize with your final logo, music, and credits!)"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CloseButton" type="Button" parent="MenuRoot/AboutModal/Panel/VBox"]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "CLOSE"

@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://serve_drone.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b7bekle1v4unx" path="res://sprites/scoreboard_drones.png" id="2_drones"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_drone0"]
+atlas = ExtResource("2_drones")
+region = Rect2(0, 0, 17, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_drone1"]
+atlas = ExtResource("2_drones")
+region = Rect2(48, 0, 17, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_drone2"]
+atlas = ExtResource("2_drones")
+region = Rect2(96, 0, 17, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_drone3"]
+atlas = ExtResource("2_drones")
+region = Rect2(144, 0, 17, 7)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_serve_drone"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_drone0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_drone1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_drone2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_drone3")
+}],
+"loop": true,
+"name": &"hover",
+"speed": 14.0
+}]
+
+[node name="ServeDrone" type="Node2D"]
+z_index = 15
+visible = false
+script = ExtResource("1_script")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(5, 5)
+sprite_frames = SubResource("SpriteFrames_serve_drone")
+animation = &"hover"
+autoplay = "hover"
