@@ -3,10 +3,13 @@ class_name ComboMeter
 
 enum Tier {
 	NONE = 0,
-	C = 1,
-	B = 2,
-	A = 3,
-	S = 4
+	F = 1,
+	E = 2,
+	D = 3,
+	C = 4,
+	B = 5,
+	A = 6,
+	S = 7
 }
 
 @export var side: String = "LEFT" # "LEFT" or "RIGHT"
@@ -43,6 +46,8 @@ func reset_meter(smooth: bool = true) -> void:
 		reset_immediate()
 		return
 
+	current_tier = Tier.NONE
+
 	if _active_tween and _active_tween.is_valid():
 		_active_tween.kill()
 
@@ -59,7 +64,7 @@ func reset_meter(smooth: bool = true) -> void:
 		reset_immediate()
 
 func add_tier() -> void:
-	var next_tier: int = clampi(current_tier + 1, Tier.C, Tier.S)
+	var next_tier: int = clampi(current_tier + 1, Tier.F, Tier.S)
 	set_tier(next_tier)
 
 func set_tier(tier: int) -> void:
@@ -85,6 +90,12 @@ func set_tier(tier: int) -> void:
 	_active_tween.tween_property(self, "scale", base_scale, pop_duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	match tier:
+		Tier.F:
+			_play_flash_and_settle("tier_f_flash", "tier_f", my_id)
+		Tier.E:
+			_play_flash_and_settle("tier_e_flash", "tier_e", my_id)
+		Tier.D:
+			_play_flash_and_settle("tier_d_flash", "tier_d", my_id)
 		Tier.C:
 			_play_flash_and_settle("tier_c_flash", "tier_c", my_id)
 		Tier.B:

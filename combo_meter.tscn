@@ -1,39 +1,63 @@
 [gd_scene format=3 uid="uid://cmbomtr0001"]
 
 [ext_resource type="Script" path="res://combo_meter.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://dckbi4ehg2jm2" path="res://sprites/rank_counter.png" id="2_ranks"]
+[ext_resource type="Texture2D" uid="uid://btnrd8cmg46b8" path="res://sprites/rank_counter_FS.png" id="2_ranks"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_c"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_f"]
 atlas = ExtResource("2_ranks")
 region = Rect2(0, 0, 20, 22)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_c_flash"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_f_flash"]
 atlas = ExtResource("2_ranks")
 region = Rect2(0, 23, 20, 22)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_b"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_e"]
 atlas = ExtResource("2_ranks")
 region = Rect2(20, 0, 20, 22)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_b_flash"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_e_flash"]
 atlas = ExtResource("2_ranks")
 region = Rect2(20, 23, 20, 22)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_a"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_d"]
 atlas = ExtResource("2_ranks")
 region = Rect2(40, 0, 20, 22)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_a_flash"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_d_flash"]
 atlas = ExtResource("2_ranks")
 region = Rect2(40, 23, 20, 22)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_s_static"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_c"]
 atlas = ExtResource("2_ranks")
 region = Rect2(60, 0, 20, 22)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_s_flash"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_c_flash"]
 atlas = ExtResource("2_ranks")
 region = Rect2(60, 23, 20, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b"]
+atlas = ExtResource("2_ranks")
+region = Rect2(80, 0, 20, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b_flash"]
+atlas = ExtResource("2_ranks")
+region = Rect2(80, 23, 20, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a"]
+atlas = ExtResource("2_ranks")
+region = Rect2(100, 0, 20, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a_flash"]
+atlas = ExtResource("2_ranks")
+region = Rect2(100, 23, 20, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s_static"]
+atlas = ExtResource("2_ranks")
+region = Rect2(120, 0, 20, 22)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s_flash"]
+atlas = ExtResource("2_ranks")
+region = Rect2(120, 23, 20, 22)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_s_intro0"]
 atlas = ExtResource("2_ranks")
@@ -95,18 +119,66 @@ region = Rect2(140, 69, 20, 22)
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_a")
+"texture": SubResource("AtlasTexture_f")
 }],
 "loop": true,
-"name": &"tier_a",
+"name": &"tier_f",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_a_flash")
+"texture": SubResource("AtlasTexture_f_flash")
 }],
 "loop": true,
-"name": &"tier_a_flash",
+"name": &"tier_f_flash",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e")
+}],
+"loop": true,
+"name": &"tier_e",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e_flash")
+}],
+"loop": true,
+"name": &"tier_e_flash",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d")
+}],
+"loop": true,
+"name": &"tier_d",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d_flash")
+}],
+"loop": true,
+"name": &"tier_d_flash",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c")
+}],
+"loop": true,
+"name": &"tier_c",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c_flash")
+}],
+"loop": true,
+"name": &"tier_c_flash",
 "speed": 5.0
 }, {
 "frames": [{
@@ -127,18 +199,18 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_c")
+"texture": SubResource("AtlasTexture_a")
 }],
 "loop": true,
-"name": &"tier_c",
+"name": &"tier_a",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_c_flash")
+"texture": SubResource("AtlasTexture_a_flash")
 }],
 "loop": true,
-"name": &"tier_c_flash",
+"name": &"tier_a_flash",
 "speed": 5.0
 }, {
 "frames": [{
@@ -217,4 +289,4 @@ script = ExtResource("1_script")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_ranks")
-animation = &"tier_c"
+animation = &"tier_f"

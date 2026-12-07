@@ -15,6 +15,13 @@
 [ext_resource type="PackedScene" path="res://main_menu.tscn" id="11_main_menu"]
 [ext_resource type="PackedScene" path="res://combo_meter.tscn" id="12_combo_meter"]
 [ext_resource type="Script" path="res://pause_menu.gd" id="13_pause_menu"]
+[ext_resource type="Script" path="res://impact_frames.gd" id="14_impact_frames"]
+[ext_resource type="Shader" path="res://impact_frames.gdshader" id="15_impact_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_impact"]
+shader = ExtResource("15_impact_shader")
+shader_parameter/mode = 0
+shader_parameter/threshold = 0.52
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1024, 40)
@@ -315,3 +322,38 @@ text = "RESTART MATCH"
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "MAIN MENU"
+
+[node name="ImpactFrames" type="CanvasLayer" parent="."]
+layer = 100
+visible = false
+script = ExtResource("14_impact_frames")
+
+[node name="ColorRect" type="ColorRect" parent="ImpactFrames"]
+material = SubResource("ShaderMaterial_impact")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LetterboxLayer" type="CanvasLayer" parent="."]
+layer = 101
+visible = false
+
+[node name="TopBar" type="ColorRect" parent="LetterboxLayer"]
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BottomBar" type="ColorRect" parent="LetterboxLayer"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

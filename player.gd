@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const CritVFX = preload("res://crit_vfx.gd")
+
 @export var is_bot: bool = false # True = autonomous AI (auto-moves, blocks, spikes, receives)
 @export var ball: Area2D # Drag the Ball node from your Scene Tree here!
 @export var is_left_team: bool = true # True = Left (-X), False = Right (+X)
@@ -41,8 +43,11 @@ var current_action: String = "" # "", "receive", "block", "spike"
 var action_buffered: String = ""
 var input_enabled: bool = true
 var ready_check_active: bool = false
+var is_in_crit_cinematic: bool = false
 var _initial_is_in_front: bool = false
 var _active_jump_tween: Tween = null
+var _crit_join_tween: Tween = null
+var _bot_crit_block_decided_rally: int = -1
 
 # Ball tracking inside hitbox
 var current_ball: Area2D = null
@@ -241,12 +246,21 @@ func reset_for_point() -> void:
 	has_hit_current_ball = false
 	current_ball = null
 	is_holding_receive_pose = false
+	is_in_crit_cinematic = false
+	if _crit_join_tween and _crit_join_tween.is_valid():
+		_crit_join_tween.kill()
+	_crit_join_tween = null
+	_bot_crit_block_decided_rally = -1
+	modulate = Color.WHITE
 	target_x = home_x
 
 func reset_for_match() -> void:
 	if _active_jump_tween and _active_jump_tween.is_valid():
 		_active_jump_tween.kill()
 	_active_jump_tween = null
+	if _crit_join_tween and _crit_join_tween.is_valid():
+		_crit_join_tween.kill()
+	_crit_join_tween = null
 	is_in_front = _initial_is_in_front
 	update_zone_boundaries()
 	is_swapping = false
@@ -256,6 +270,9 @@ func reset_for_match() -> void:
 	current_ball = null
 	ready_check_active = false
 	is_holding_receive_pose = false
+	is_in_crit_cinematic = false
+	_bot_crit_block_decided_rally = -1
+	modulate = Color.WHITE
 	position = Vector2(home_x, ground_y)
 	target_x = home_x
 	if anim and anim.sprite_frames and anim.sprite_frames.has_animation("idle"):
@@ -302,6 +319,9 @@ func _process(delta: float) -> void:
 		find_teammate()
 	if not ball:
 		find_ball()
+
+	if is_in_crit_cinematic:
+		return
 
 	# 1. UPDATE TARGET_X
 	if is_swapping:
@@ -454,6 +474,7 @@ func _process_bot_ai() -> void:
 		if is_in_front:
 			# Front bot:
 			if ("is_spiked" in current_ball) and current_ball.is_spiked:
+				_maybe_bot_double_block(current_ball)
 				do_action("block")
 			elif ("last_shot_type" in current_ball) and (current_ball.last_shot_type == "receive" or current_ball.last_shot_type == "block"):
 				do_action("spike")
@@ -472,9 +493,30 @@ func _process_bot_ai() -> void:
 			# Check if ball is in descending aerial arc within jump reach
 			if ball.velocity.y > 0 and ball.global_position.y < (ground_y - 25.0):
 				if ("is_spiked" in ball) and ball.is_spiked:
+					_maybe_bot_double_block(ball)
 					do_action("block")
 				elif ("last_shot_type" in ball) and (ball.last_shot_type == "receive" or ball.last_shot_type == "block"):
 					do_action("spike")
+
+func _maybe_bot_double_block(target_ball: Area2D) -> void:
+	if not is_bot or not target_ball or not is_instance_valid(target_ball):
+		return
+	if not ("is_crit_shot" in target_ball) or not target_ball.is_crit_shot:
+		return
+	var ball_rally: int = target_ball.rally_id if ("rally_id" in target_ball) else 0
+	if _bot_crit_block_decided_rally == ball_rally:
+		return
+	_bot_crit_block_decided_rally = ball_rally
+
+	var gm: Node = get_parent()
+	var chance: float = gm.bot_double_block_chance if (gm and "bot_double_block_chance" in gm) else 0.5
+	if randf() < chance:
+		find_teammate()
+		if teammate and is_instance_valid(teammate) and ("is_bot" in teammate) and teammate.is_bot:
+			if gm and gm.has_method("register_player_action") and ("player_id" in teammate):
+				gm.register_player_action(teammate.player_id, "block", false)
+			if teammate.has_method("do_action") and teammate.current_action == "":
+				teammate.do_action("block")
 
 func is_receive_input_held() -> bool:
 	if is_bot:
@@ -490,6 +532,11 @@ func do_action(action_name: String) -> void:
 		current_action = "receive"
 	else:
 		current_action = action_name
+
+	if current_action == "spike" or current_action == "block":
+		var gm: Node = get_parent()
+		if gm and gm.has_method("register_player_action"):
+			gm.register_player_action(player_id, current_action)
 		
 	# If the ball is already inside our hitbox when pressing the button, hit it!
 	if current_ball:
@@ -546,7 +593,37 @@ func apply_hit_to_ball() -> void:
 	var ball_to_hit = current_ball
 	var hit_type = current_action
 	var is_on_left = position.x < 0.0
+	var my_side: String = "LEFT" if is_left_team else "RIGHT"
 	var hit_rally_id: int = ball_to_hit.rally_id if "rally_id" in ball_to_hit else 0
+	var gm: Node = get_parent()
+
+	# CRIT SHOT DEFENSE: Double Block Counter vs. Single-Blocker Guard Break
+	if ("is_crit_shot" in ball_to_hit) and ball_to_hit.is_crit_shot:
+		var is_double_blk: bool = (hit_type == "block") and gm != null and gm.has_method("is_double_block_active") and gm.is_double_block_active(my_side)
+		if not is_double_blk:
+			# Guard break! Do NOT stop or reverse the ball; let the crit shot blast through
+			has_hit_current_ball = true
+			_trigger_guard_break_stagger(is_on_left)
+			return
+		# Double Block Counter: neutralize crit & rebound cleanly back over the net!
+		has_hit_current_ball = true
+		find_teammate()
+		if teammate and is_instance_valid(teammate):
+			teammate.has_hit_current_ball = false
+		if ball_to_hit.has_method("neutralize_crit"):
+			ball_to_hit.neutralize_crit()
+		if gm and gm.has_method("on_double_block_clash"):
+			gm.on_double_block_clash(ball_to_hit.global_position)
+		ball_to_hit.is_active = false
+		ball_to_hit.velocity = Vector2.ZERO
+		await get_tree().create_timer(0.15).timeout
+		if not is_instance_valid(ball_to_hit) or not input_enabled:
+			return
+		if ("rally_id" in ball_to_hit) and ball_to_hit.rally_id != hit_rally_id:
+			return
+		var counter_x: float = 280.0 if is_on_left else -280.0
+		ball_to_hit.launch_to(Vector2(counter_x, ground_y - 20.0), 1.1, false, "block", my_side)
+		return
 	
 	# BALANCING RULE: Cannot counter-spike an incoming spike!
 	# An incoming spike MUST be intercepted with a BLOCK (X) or a RECEIVE (C).
@@ -559,39 +636,122 @@ func apply_hit_to_ball() -> void:
 	find_teammate()
 	if teammate and is_instance_valid(teammate):
 		teammate.has_hit_current_ball = false
+
+	var is_double_crit: bool = (hit_type == "spike") and gm != null and gm.has_method("is_double_spike_ready") and gm.is_double_spike_ready(my_side)
 	
-	# Mini "Hit-Stop" freeze frame: pause ball for 0.1s for arcade impact weight
-	ball_to_hit.is_active = false
-	ball_to_hit.velocity = Vector2.ZERO
-	await get_tree().create_timer(0.1).timeout
-	
-	if not is_instance_valid(ball_to_hit) or not input_enabled:
-		return
-	if ("rally_id" in ball_to_hit) and ball_to_hit.rally_id != hit_rally_id:
-		return
+	if not is_double_crit:
+		# Mini "Hit-Stop" freeze frame: pause ball for 0.1s for arcade impact weight
+		ball_to_hit.is_active = false
+		ball_to_hit.velocity = Vector2.ZERO
+		await get_tree().create_timer(0.1).timeout
 		
-	var hitter_side: String = "LEFT" if is_left_team else "RIGHT"
+		if not is_instance_valid(ball_to_hit) or not input_enabled:
+			return
+		if ("rally_id" in ball_to_hit) and ball_to_hit.rally_id != hit_rally_id:
+			return
+		# Re-check in case teammate spiked during the 0.1s hit-stop window!
+		is_double_crit = (hit_type == "spike") and gm != null and gm.has_method("is_double_spike_ready") and gm.is_double_spike_ready(my_side)
 
 	if hit_type == "receive":
 		# High, slow setup arc toward the front net teammate (-60 or +60)
 		var target_x_pos = -60.0 if is_on_left else 60.0
 		var target = Vector2(target_x_pos, ground_y - 60.0)
-		ball_to_hit.launch_to(target, 1.7, false, "receive", hitter_side)
+		ball_to_hit.launch_to(target, 1.7, false, "receive", my_side)
 		
 	elif hit_type == "spike":
-		# Fast smash across the net into opponent back court (0.9s normal)
 		var target_x_pos = 280.0 if is_on_left else -280.0
 		var target = Vector2(target_x_pos, ground_y)
-		ball_to_hit.launch_to(target, 0.9, false, "spike", hitter_side)
+		if is_double_crit:
+			if gm.has_method("consume_crit_meter"):
+				gm.consume_crit_meter(my_side)
+			if gm.has_method("perform_crit_cinematic"):
+				gm.perform_crit_cinematic(my_side, self, ball_to_hit, false, target)
+				return
+			var mult: float = gm.crit_speed_multiplier if ("crit_speed_multiplier" in gm) else 2.0
+			var hitstop: float = gm.crit_hitstop_sec if ("crit_hitstop_sec" in gm) else 0.35
+			ball_to_hit.launch_to(target, 0.9 / maxf(mult, 0.1), true, "spike", my_side)
+			if ball_to_hit.has_method("trigger_crit_hitstop"):
+				ball_to_hit.trigger_crit_hitstop(hitstop)
+		else:
+			# Normal smash across the net into opponent back court (0.9s)
+			ball_to_hit.launch_to(target, 0.9, false, "spike", my_side)
+			if gm and gm.has_method("record_normal_spike_contact"):
+				gm.record_normal_spike_contact(my_side, hit_rally_id)
 		
 	elif hit_type == "block":
 		# Net deflection popping upward on our side to the back teammate (-280 or +280)
 		var target_x_pos = -280.0 if is_on_left else 280.0
 		var target = Vector2(target_x_pos, ground_y - 40.0)
-		ball_to_hit.launch_to(target, 1.35, false, "block", hitter_side)
+		ball_to_hit.launch_to(target, 1.35, false, "block", my_side)
 		
 	# Synchronized Teammate Rotation ("Every Shot Switch" or "Spike Only")
 	trigger_team_swap(hit_type)
+
+func _trigger_guard_break_stagger(is_on_left: bool) -> void:
+	# Guard-break shatter/knockback spark burst + brief red/orange flash + knockback
+	CritVFX.spawn_radial_burst(
+		get_parent(),
+		global_position + Vector2(0.0, -24.0),
+		Color(1.0, 0.35, 0.15, 1.0),
+		Color(1.0, 0.85, 0.2, 0.0),
+		22,
+		130.0,
+		320.0,
+		1.0
+	)
+	modulate = Color(2.0, 0.5, 0.35, 1.0)
+	var knock_dir: float = -1.0 if is_on_left else 1.0
+	var knock_target_x: float = clampf(position.x + knock_dir * 28.0, zone_min_x, zone_max_x)
+	var stagger_tween: Tween = create_tween().set_parallel(true)
+	stagger_tween.tween_property(self, "position:x", knock_target_x, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	stagger_tween.tween_property(self, "modulate", Color.WHITE, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func start_crit_hold() -> void:
+	is_in_crit_cinematic = true
+	if _active_jump_tween and _active_jump_tween.is_valid():
+		_active_jump_tween.kill()
+	_active_jump_tween = null
+	if _crit_join_tween and _crit_join_tween.is_valid():
+		_crit_join_tween.kill()
+	_crit_join_tween = null
+	if anim and anim.sprite_frames and anim.sprite_frames.has_animation("spike"):
+		anim.play("spike")
+
+func end_crit_hold() -> void:
+	is_in_crit_cinematic = false
+	current_action = ""
+	if position.y < ground_y:
+		if _active_jump_tween and _active_jump_tween.is_valid():
+			_active_jump_tween.kill()
+		_active_jump_tween = create_tween()
+		_active_jump_tween.tween_property(self, "position:y", ground_y, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+func start_crit_join(target_pos: Vector2, real_duration: float = 0.28) -> void:
+	is_in_crit_cinematic = true
+	current_action = "spike"
+	if _active_jump_tween and _active_jump_tween.is_valid():
+		_active_jump_tween.kill()
+	_active_jump_tween = null
+	if _crit_join_tween and _crit_join_tween.is_valid():
+		_crit_join_tween.kill()
+	if anim and anim.sprite_frames and anim.sprite_frames.has_animation("spike"):
+		anim.play("spike")
+	_crit_join_tween = create_tween()
+	_crit_join_tween.set_ignore_time_scale(true)
+	_crit_join_tween.tween_property(self, "position", target_pos, maxf(real_duration, 0.05)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+func finish_crit_join() -> void:
+	if _crit_join_tween and _crit_join_tween.is_valid():
+		_crit_join_tween.kill()
+	_crit_join_tween = null
+	is_in_crit_cinematic = false
+	current_action = ""
+	has_hit_current_ball = true
+	if position.y < ground_y:
+		if _active_jump_tween and _active_jump_tween.is_valid():
+			_active_jump_tween.kill()
+		_active_jump_tween = create_tween()
+		_active_jump_tween.tween_property(self, "position:y", ground_y, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func trigger_team_swap(hit_type: String = "") -> void:
 	if swap_only_on_spike and hit_type != "spike" and hit_type != "manual":
