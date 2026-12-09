@@ -157,7 +157,11 @@ func _restore_players() -> void:
 			if p.action_started.is_connected(_on_action_started):
 				p.action_started.disconnect(_on_action_started)
 
-
+func stop() -> void:
+	if running:
+		running = false
+		_restore_players()	
+		
 func _exit_tree() -> void:
 	if running:
 		running = false

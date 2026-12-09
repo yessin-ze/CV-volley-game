@@ -9,8 +9,10 @@ enum MatchState {
 	SERVING,
 	RALLY,
 	POINT_SCORED,
-	MATCH_OVER
+	MATCH_OVER,
+	TUTORIAL
 }
+
 
 enum GameMode {
 	VS_BOTS,
@@ -94,6 +96,11 @@ var _shake_decay: float = 48.0
 var _time_restore_tween: Tween = null
 var _bg_dim_tween: Tween = null
 var _letterbox_tween: Tween = null
+const TUTORIAL_CV_MODE := "2p"  # all 4 slots can join; change if the booth has fewer cameras
+var tutorial: TutorialController = null
+var _tutorial_prompt: String = ""
+var _tutorial_progress: String = ""
+var _tutorial_skip_button: Button = null
 
 func _process(delta: float) -> void:
 	if _shake_strength > 0.1 and camera and is_instance_valid(camera):
@@ -114,6 +121,12 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 func _ready() -> void:
+	var t := TutorialController.new()
+	add_child(t)
+	t.prompt_changed.connect(func(txt, hint): print("PROMPT: ", txt, " hint=", hint))
+	t.progress_changed.connect(func(d, n): print("PROGRESS ", d, "/", n))
+	t.finished.connect(func(s): print("TUTORIAL DONE skipped=", s))
+	t.start([$Player1, $Player2, $bot, $bot2])
 	for p in [$Player1, $Player2, $bot, $bot2]:
 		p.action_started.connect(func(id, a): print("ACTION ", id, " ", a))
 		p.ball_contacted.connect(func(id, t): print("CONTACT ", id, " ", t))
@@ -206,7 +219,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if match_state == MatchState.CAMERA_TRANSITION:
 		return
-
+	if match_state == MatchState.TUTORIAL:
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			skip_tutorial()
+		return
 	if match_state == MatchState.MATCH_OVER:
 		if event.is_action_pressed("ui_accept"):
 			restart_match()
@@ -320,12 +337,90 @@ func enter_main_menu(instant: bool = false) -> void:
 		match_state = MatchState.MAIN_MENU
 		if main_menu and main_menu.has_method("set_interactive"):
 			main_menu.set_interactive(true)
+func start_tutorial() -> void:
+	_cancel_crit_cinematic()
+	_match_generation += 1
+	var gen: int = _match_generation
+	match_state = MatchState.TUTORIAL
+
+	if ball and ball.has_method("reset_hidden"):
+		ball.reset_hidden()
+	_set_all_players_input(false)
+	_reset_all_players_for_match()
+	reset_sync_tracking()
+
+	if ready_prompt_label:
+		ready_prompt_label.visible = true
+	_make_tutorial_skip_button()
+
+	tutorial = TutorialController.new()
+	add_child(tutorial)
+	tutorial.prompt_changed.connect(_on_tutorial_prompt)
+	tutorial.progress_changed.connect(_on_tutorial_progress)
+	tutorial.finished.connect(_on_tutorial_finished.bind(gen))
+	tutorial.start(_get_all_characters())
+
+func _on_tutorial_prompt(text: String, _is_hint: bool) -> void:
+	_tutorial_prompt = text
+	_refresh_tutorial_label()
+
+func _on_tutorial_progress(done: int, total: int) -> void:
+	_tutorial_progress = "(%d/%d)" % [done, total]
+	_refresh_tutorial_label()
+
+func _refresh_tutorial_label() -> void:
+	if ready_prompt_label:
+		ready_prompt_label.text = "%s  %s" % [_tutorial_prompt, _tutorial_progress]
+
+func _on_tutorial_finished(_was_skipped: bool, gen: int) -> void:
+	if gen != _match_generation or match_state != MatchState.TUTORIAL:
+		return
+	return_to_main_menu()
+
+func skip_tutorial() -> void:
+	if match_state == MatchState.TUTORIAL and tutorial:
+		tutorial.skip()  # emits finished -> _on_tutorial_finished -> menu
+
+func _stop_tutorial() -> void:
+	if tutorial and is_instance_valid(tutorial):
+		tutorial.stop()  # restores is_bot on every player
+		tutorial.queue_free()
+	tutorial = null
+	if _tutorial_skip_button and is_instance_valid(_tutorial_skip_button):
+		_tutorial_skip_button.queue_free()
+	_tutorial_skip_button = null
+	_tutorial_prompt = ""
+	_tutorial_progress = ""
+	if ready_prompt_label:
+		ready_prompt_label.visible = false
+
+func _make_tutorial_skip_button() -> void:
+	if not controls_hud:
+		return
+	var b := Button.new()
+	b.text = "SKIP  [ESC]"
+	b.focus_mode = Control.FOCUS_NONE  # so Space/Enter can't trigger it by accident
+	b.anchor_left = 1.0
+	b.anchor_right = 1.0
+	b.offset_left = -150.0
+	b.offset_right = -14.0
+	b.offset_top = 14.0
+	b.offset_bottom = 46.0
+	b.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	b.add_theme_font_size_override("font_size", 14)
+	b.pressed.connect(skip_tutorial)
+	controls_hud.add_child(b)
+	_tutorial_skip_button = b
 
 func _on_main_menu_play_requested(mode_name: String = "vs_bots") -> void:
 	if match_state != MatchState.MAIN_MENU:
 		return
 
-	if mode_name == "4p":
+	var is_tutorial: bool = (mode_name == "tutorial")
+	if is_tutorial:
+		apply_game_mode(GameMode.LOCAL_4P)
+		mode_name = TUTORIAL_CV_MODE
+	elif mode_name == "4p":
 		apply_game_mode(GameMode.LOCAL_4P)
 	else:
 		apply_game_mode(GameMode.VS_BOTS)
@@ -350,8 +445,10 @@ func _on_main_menu_play_requested(mode_name: String = "vs_bots") -> void:
 
 	if controls_hud:
 		controls_hud.visible = true
-	start_new_match()
-
+	if is_tutorial:
+		start_tutorial()
+	else:
+		start_new_match()
 func return_to_main_menu() -> void:
 	if match_state == MatchState.MAIN_MENU or match_state == MatchState.CAMERA_TRANSITION:
 		return

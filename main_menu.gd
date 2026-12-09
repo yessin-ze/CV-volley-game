@@ -17,6 +17,7 @@ signal music_mute_toggled(is_muted: bool)
 @onready var about_modal: Control = $MenuRoot/AboutModal
 @onready var about_close: Button = $MenuRoot/AboutModal/Panel/VBox/CloseButton
 @onready var clouds_layer: Node2D = $CloudsLayer
+@onready var tutorial_button: Button = $MenuRoot/ButtonStack/SecondaryRow/TutorialButton
 
 var is_music_muted: bool = false
 var _interactive: bool = true
@@ -33,7 +34,8 @@ func _ready() -> void:
 	_build_mute_icons()
 	_sync_mute_from_audio_bus()
 	_update_mute_button_visual()
-
+	if tutorial_button:
+		tutorial_button.pressed.connect(_on_tutorial_pressed)
 	if play_button:
 		play_button.pressed.connect(_on_play_pressed)
 	if play_4p_button:
@@ -101,7 +103,12 @@ func set_interactive(enabled: bool) -> void:
 		about_button.disabled = not enabled
 	if mute_button:
 		mute_button.disabled = not enabled
-
+	if tutorial_button:
+		tutorial_button.disabled = not enabled
+func _on_tutorial_pressed() -> void:
+	if not _interactive or has_open_modal():
+		return
+	play_requested.emit("tutorial")
 func _on_play_pressed() -> void:
 	if not _interactive or has_open_modal():
 		return

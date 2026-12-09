@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://bot_orange.tscn" id="8_orange"]
 [ext_resource type="PackedScene" path="res://scoreboard_drones.tscn" id="9_drones"]
 [ext_resource type="PackedScene" path="res://serve_drone.tscn" id="10_serve_drone"]
-[ext_resource type="PackedScene" path="res://main_menu.tscn" id="11_main_menu"]
+[ext_resource type="PackedScene" uid="uid://3g32w14uioae" path="res://main_menu.tscn" id="11_main_menu"]
 [ext_resource type="PackedScene" uid="uid://cmbomtr0001" path="res://combo_meter.tscn" id="12_combo_meter"]
 [ext_resource type="Script" uid="uid://drt42ojkyjok" path="res://pause_menu.gd" id="13_pause_menu"]
 [ext_resource type="Script" uid="uid://1wk27c68q0kr" path="res://impact_frames.gd" id="14_impact_frames"]
