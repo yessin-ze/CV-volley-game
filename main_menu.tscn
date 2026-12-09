@@ -331,7 +331,7 @@ theme_override_colors/font_shadow_color = Color(0.08, 0.12, 0.25, 1)
 theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 4
 theme_override_font_sizes/font_size = 44
-text = "WEDNESDAY NOON"
+text = "SKY SPIKERS"
 horizontal_alignment = 1
 
 [node name="AccentRow" type="HBoxContainer" parent="MenuRoot/LogoContainer/VBox"]
@@ -500,14 +500,14 @@ alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.56, 0.36, 1)
 theme_override_font_sizes/font_size = 24
-text = "ABOUT WEDNESDAY NOON"
+text = "ABOUT SKY SPIKERS"
 horizontal_alignment = 1
 
 [node name="Body" type="Label" parent="MenuRoot/AboutModal/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 15
-text = "WEDNESDAY NOON is a 2v2 arcade pixel-art volleyball game built in Godot 4 with keyboard and computer-vision pose controls.
+text = "SKY SPIKERS is a 2v2 arcade pixel-art volleyball game built in Godot 4 with keyboard and computer-vision pose controls.
 
 (Temporary placeholder UI — ready to customize with your final logo, music, and credits!)"
 horizontal_alignment = 1

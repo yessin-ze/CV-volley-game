@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="volleyball-game"
+config/name="Sky Spikers"
 run/main_scene="res://wednesday_noon.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"

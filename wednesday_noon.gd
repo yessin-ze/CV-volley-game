@@ -37,7 +37,7 @@ signal match_restarted
 @export var crit_speed_multiplier: float = 2.0
 @export var crit_hitstop_sec: float = 0.35
 @export var post_contact_grace_ms: int = 200
-@export var bot_double_block_chance: float = 0.5
+@export var bot_double_block_chance: float = 0.25
 @export var crit_slowmo_time_scale: float = 0.15
 @export var crit_slowmo_duration_sec: float = 0.75
 @export var crit_time_restore_sec: float = 0.15
@@ -114,6 +114,9 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 func _ready() -> void:
+	for p in [$Player1, $Player2, $bot, $bot2]:
+		p.action_started.connect(func(id, a): print("ACTION ", id, " ", a))
+		p.ball_contacted.connect(func(id, t): print("CONTACT ", id, " ", t))
 	if ball:
 		if ball.has_signal("ball_hit_ground") and not ball.ball_hit_ground.is_connected(_on_ball_hit_ground):
 			ball.ball_hit_ground.connect(_on_ball_hit_ground)

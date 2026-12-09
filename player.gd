@@ -2,6 +2,9 @@ extends CharacterBody2D
 
 const CritVFX = preload("res://crit_vfx.gd")
 
+
+signal action_started(player_id: int, action: String)  # pose/button pressed, ball or not
+signal ball_contacted(player_id: int, hit_type: String) # a valid hit landed on the ball
 @export var is_bot: bool = false # True = autonomous AI (auto-moves, blocks, spikes, receives)
 @export var ball: Area2D # Drag the Ball node from your Scene Tree here!
 @export var is_left_team: bool = true # True = Left (-X), False = Right (+X)
@@ -34,6 +37,13 @@ var is_swapping: bool = false
 @export var zone_margin: float = 0.0 # Strict zero deadzone between front & back zones
 @export var follow_live_ball: bool = false # False = sprint directly to predicted landing spot
 
+@export_group("Bot AI Difficulty")
+@export var bot_move_speed_scale: float = 0.72
+@export var bot_reaction_delay_sec: float = 0.22
+@export var bot_tracking_error_px: float = 26.0
+@export var bot_block_chance: float = 0.45
+@export var bot_spike_miss_chance: float = 0.18
+
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var hitbox: Area2D = $Hitbox
 
@@ -48,6 +58,10 @@ var _initial_is_in_front: bool = false
 var _active_jump_tween: Tween = null
 var _crit_join_tween: Tween = null
 var _bot_crit_block_decided_rally: int = -1
+var _bot_decision_key: String = ""
+var _bot_react_ready_ms: int = 0
+var _bot_target_offset_x: float = 0.0
+var _bot_skip_this_shot: bool = false
 
 # Ball tracking inside hitbox
 var current_ball: Area2D = null
@@ -240,6 +254,13 @@ func is_in_receive_stance() -> bool:
 		return true
 	return is_receive_input_held()
 
+func _reset_bot_decision_state() -> void:
+	_bot_crit_block_decided_rally = -1
+	_bot_decision_key = ""
+	_bot_react_ready_ms = 0
+	_bot_target_offset_x = 0.0
+	_bot_skip_this_shot = false
+
 func reset_for_point() -> void:
 	is_swapping = false
 	z_index = 0
@@ -250,7 +271,7 @@ func reset_for_point() -> void:
 	if _crit_join_tween and _crit_join_tween.is_valid():
 		_crit_join_tween.kill()
 	_crit_join_tween = null
-	_bot_crit_block_decided_rally = -1
+	_reset_bot_decision_state()
 	modulate = Color.WHITE
 	target_x = home_x
 
@@ -271,7 +292,7 @@ func reset_for_match() -> void:
 	ready_check_active = false
 	is_holding_receive_pose = false
 	is_in_crit_cinematic = false
-	_bot_crit_block_decided_rally = -1
+	_reset_bot_decision_state()
 	modulate = Color.WHITE
 	position = Vector2(home_x, ground_y)
 	target_x = home_x
@@ -371,7 +392,8 @@ func _process(delta: float) -> void:
 		# NORMAL AUTO-MOVE HORIZONTALLY TOWARD TARGET_X
 		if abs(position.x - target_x) > 4.0:
 			var dir = sign(target_x - position.x)
-			var new_x = position.x + dir * move_speed * delta
+			var effective_speed: float = move_speed * bot_move_speed_scale if is_bot else move_speed
+			var new_x = position.x + dir * effective_speed * delta
 			new_x = clamp(new_x, zone_min_x, zone_max_x)
 			position.x = new_x
 			if current_action == "":
@@ -387,10 +409,46 @@ func _process(delta: float) -> void:
 				else:
 					anim.play("idle")
 
+func _update_bot_shot_decision() -> void:
+	if not is_bot or not ball or not is_instance_valid(ball):
+		return
+	var r_id: int = ball.rally_id if ("rally_id" in ball) else 0
+	var hitter: String = ball.last_hitter_side if ("last_hitter_side" in ball) else ""
+	var shot: String = ball.last_shot_type if ("last_shot_type" in ball) else ""
+	var key := "%d_%s_%s" % [r_id, hitter, shot]
+	if key == _bot_decision_key:
+		return
+	_bot_decision_key = key
+
+	var my_side: String = "LEFT" if is_left_team else "RIGHT"
+	if hitter == my_side:
+		# No delay or miss chance on our own teammate's setup pass
+		_bot_react_ready_ms = 0
+		_bot_target_offset_x = 0.0
+		_bot_skip_this_shot = false
+		return
+
+	_bot_react_ready_ms = Time.get_ticks_msec() + int(maxf(bot_reaction_delay_sec, 0.0) * 1000.0)
+	_bot_target_offset_x = randf_range(-bot_tracking_error_px, bot_tracking_error_px)
+	_bot_skip_this_shot = false
+	if ("is_spiked" in ball) and ball.is_spiked:
+		var is_crit: bool = ("is_crit_shot" in ball) and ball.is_crit_shot
+		if is_in_front:
+			if not is_crit:
+				_bot_skip_this_shot = (randf() >= bot_block_chance)
+		else:
+			_bot_skip_this_shot = (randf() < bot_spike_miss_chance)
+
 func update_ball_tracking() -> void:
 	if not ball or not is_instance_valid(ball) or not ("is_active" in ball) or not ball.is_active:
 		target_x = home_x
 		return
+
+	if is_bot:
+		_update_bot_shot_decision()
+		if Time.get_ticks_msec() < _bot_react_ready_ms:
+			target_x = home_x
+			return
 
 	var landing_x: float = ball.target_landing_x
 	var ball_on_our_side: bool = (landing_x < 0.0) if is_left_team else (landing_x > 0.0)
@@ -428,6 +486,8 @@ func update_ball_tracking() -> void:
 				target_ball_x = landing_x
 
 		# Strictly clamp within this player's zone boundaries
+		if is_bot:
+			target_ball_x += _bot_target_offset_x
 		target_x = clamp(target_ball_x, zone_min_x, zone_max_x)
 	else:
 		# Ball is in teammate's zone -> return to home spot
@@ -467,6 +527,10 @@ func _process_bot_ai() -> void:
 		return
 		
 	if not ball or not is_instance_valid(ball) or not ("is_active" in ball) or not ball.is_active:
+		return
+
+	_update_bot_shot_decision()
+	if Time.get_ticks_msec() < _bot_react_ready_ms or _bot_skip_this_shot:
 		return
 
 	# If the ball is inside our hitbox right now:
@@ -532,7 +596,7 @@ func do_action(action_name: String) -> void:
 		current_action = "receive"
 	else:
 		current_action = action_name
-
+	action_started.emit(player_id, current_action)
 	if current_action == "spike" or current_action == "block":
 		var gm: Node = get_parent()
 		if gm and gm.has_method("register_player_action"):

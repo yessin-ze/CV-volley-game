@@ -3,25 +3,22 @@
 [ext_resource type="PackedScene" uid="uid://dy116qblxcikk" path="res://player.tscn" id="1_7bmlv"]
 [ext_resource type="Script" uid="uid://df2w7qwco366a" path="res://wednesday_noon.gd" id="1_xfcnk"]
 [ext_resource type="Texture2D" uid="uid://dxdmnmyacohb" path="res://assets/court_background.png" id="2_bg"]
-[ext_resource type="Script" path="res://UDPController.gd" id="2_qusjv"]
+[ext_resource type="Script" uid="uid://bixkaiv4i18c5" path="res://UDPController.gd" id="2_qusjv"]
 [ext_resource type="PackedScene" uid="uid://7duu62d8kyyv" path="res://maker2D.tscn" id="3_5qnjj"]
 [ext_resource type="Texture2D" uid="uid://cmdn4uudgwokj" path="res://assets/mainmenu_background.png" id="4_2oxar"]
 [ext_resource type="PackedScene" uid="uid://bwapob4ln16cs" path="res://ball.tscn" id="5_3psxe"]
+[ext_resource type="Texture2D" uid="uid://dys3q7nij4mnf" path="res://assets/Gemini_Generated_Image_xo3ul5xo3ul5xo3u.jpeg" id="5_ms2ig"]
+[ext_resource type="Texture2D" uid="uid://n7j455osgcn8" path="res://assets/Gemini_Generated_Image_hzpbajhzpbajhzpb.jpeg" id="6_1bnck"]
 [ext_resource type="PackedScene" uid="uid://dy7ln2bivbghy" path="res://bot.tscn" id="6_bmp2p"]
 [ext_resource type="PackedScene" path="res://player_violet.tscn" id="7_violet"]
 [ext_resource type="PackedScene" path="res://bot_orange.tscn" id="8_orange"]
 [ext_resource type="PackedScene" path="res://scoreboard_drones.tscn" id="9_drones"]
 [ext_resource type="PackedScene" path="res://serve_drone.tscn" id="10_serve_drone"]
 [ext_resource type="PackedScene" path="res://main_menu.tscn" id="11_main_menu"]
-[ext_resource type="PackedScene" path="res://combo_meter.tscn" id="12_combo_meter"]
-[ext_resource type="Script" path="res://pause_menu.gd" id="13_pause_menu"]
-[ext_resource type="Script" path="res://impact_frames.gd" id="14_impact_frames"]
-[ext_resource type="Shader" path="res://impact_frames.gdshader" id="15_impact_shader"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_impact"]
-shader = ExtResource("15_impact_shader")
-shader_parameter/mode = 0
-shader_parameter/threshold = 0.52
+[ext_resource type="PackedScene" uid="uid://cmbomtr0001" path="res://combo_meter.tscn" id="12_combo_meter"]
+[ext_resource type="Script" uid="uid://drt42ojkyjok" path="res://pause_menu.gd" id="13_pause_menu"]
+[ext_resource type="Script" uid="uid://1wk27c68q0kr" path="res://impact_frames.gd" id="14_impact_frames"]
+[ext_resource type="Shader" uid="uid://cj8uo0b2asjbu" path="res://impact_frames.gdshader" id="15_impact_shader"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1024, 40)
@@ -45,6 +42,11 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_impact"]
+shader = ExtResource("15_impact_shader")
+shader_parameter/mode = 0
+shader_parameter/threshold = 0.52
+
 [node name="wednesday-noon" type="Node2D" unique_id=734765837]
 script = ExtResource("1_xfcnk")
 
@@ -59,10 +61,20 @@ texture = ExtResource("2_bg")
 position = Vector2(0, -574)
 texture = ExtResource("4_2oxar")
 
+[node name="Sprite2D2" type="Sprite2D" parent="Background" unique_id=876706482]
+position = Vector2(-2.0000005, -1157)
+scale = Vector2(0.7630208, 0.7751323)
+texture = ExtResource("5_ms2ig")
+
+[node name="Sprite2D3" type="Sprite2D" parent="Background" unique_id=579454769]
+position = Vector2(-2, -1746)
+scale = Vector2(0.7604167, 0.78174603)
+texture = ExtResource("6_1bnck")
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1666524154]
 position = Vector2(0, -572)
 
-[node name="MainMenu" parent="." instance=ExtResource("11_main_menu")]
+[node name="MainMenu" parent="." unique_id=96892953 instance=ExtResource("11_main_menu")]
 position = Vector2(0, -572)
 
 [node name="Boundaries" type="StaticBody2D" parent="." unique_id=2144994842]
@@ -103,41 +115,28 @@ position = Vector2(-102, 39)
 [node name="Player2" parent="." unique_id=482303184 instance=ExtResource("7_violet")]
 position = Vector2(-100, 181)
 scale = Vector2(4.5, 4.5)
-ball = NodePath("../Ball")
 is_in_front = true
 player_id = 2
-teammate = NodePath("../Player1")
-split_marker = NodePath("../spitermaker")
 
 [node name="bot" parent="." unique_id=1129719073 instance=ExtResource("6_bmp2p")]
 position = Vector2(100, 179)
-ball = NodePath("../Ball")
 is_in_front = true
-teammate = NodePath("../bot2")
-split_marker = NodePath("../spliter_redside")
 
 [node name="bot2" parent="." unique_id=2131121226 instance=ExtResource("8_orange")]
 position = Vector2(365, 179)
-ball = NodePath("../Ball")
-teammate = NodePath("../bot")
-split_marker = NodePath("../spliter_redside")
 
 [node name="Player1" parent="." unique_id=538844779 instance=ExtResource("1_7bmlv")]
 position = Vector2(-350, 179)
 scale = Vector2(4.5, 4.5)
-ball = NodePath("../Ball")
-teammate = NodePath("../Player2")
-split_marker = NodePath("../spitermaker")
 
 [node name="ScoreboardDrones" parent="." unique_id=168038971 instance=ExtResource("9_drones")]
 
 [node name="ServeDrone" parent="." unique_id=1239343672 instance=ExtResource("10_serve_drone")]
 
-[node name="ComboMeterLeft" parent="." instance=ExtResource("12_combo_meter")]
+[node name="ComboMeterLeft" parent="." unique_id=1136329133 instance=ExtResource("12_combo_meter")]
 position = Vector2(-425, -150)
-side = "LEFT"
 
-[node name="ComboMeterRight" parent="." instance=ExtResource("12_combo_meter")]
+[node name="ComboMeterRight" parent="." unique_id=830191503 instance=ExtResource("12_combo_meter")]
 position = Vector2(425, -150)
 side = "RIGHT"
 
@@ -191,16 +190,16 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "PLAY AGAIN  (SPACE / ENTER)"
 
-[node name="MainMenuButton" type="Button" parent="MatchOverUI/Overlay/Panel/VBox"]
+[node name="MainMenuButton" type="Button" parent="MatchOverUI/Overlay/Panel/VBox" unique_id=311113136]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "MAIN MENU"
 
-[node name="ControlsHUD" type="CanvasLayer" parent="."]
+[node name="ControlsHUD" type="CanvasLayer" parent="." unique_id=1406360745]
 layer = 5
 visible = false
 
-[node name="BottomBar" type="ColorRect" parent="ControlsHUD"]
+[node name="BottomBar" type="ColorRect" parent="ControlsHUD" unique_id=1189836558]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
@@ -211,7 +210,7 @@ grow_vertical = 0
 mouse_filter = 2
 color = Color(0.0392157, 0.054902, 0.101961, 0.82)
 
-[node name="HBox" type="HBoxContainer" parent="ControlsHUD/BottomBar"]
+[node name="HBox" type="HBoxContainer" parent="ControlsHUD/BottomBar" unique_id=1947184635]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -223,7 +222,7 @@ grow_vertical = 2
 mouse_filter = 2
 alignment = 1
 
-[node name="LeftControls" type="Label" parent="ControlsHUD/BottomBar/HBox"]
+[node name="LeftControls" type="Label" parent="ControlsHUD/BottomBar/HBox" unique_id=198850513]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.72, 0.78, 1, 1)
@@ -231,7 +230,7 @@ theme_override_font_sizes/font_size = 12
 text = "P1 (BLU): C Rec / X Blk / V Spk   |   P2 (VIO): I Rec / O Blk / P Spk"
 vertical_alignment = 1
 
-[node name="RightControls" type="Label" parent="ControlsHUD/BottomBar/HBox"]
+[node name="RightControls" type="Label" parent="ControlsHUD/BottomBar/HBox" unique_id=1681333418]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.72, 0.56, 1)
@@ -240,7 +239,7 @@ text = "RED TEAM: AI BOTS"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="ReadyPrompt" type="Label" parent="ControlsHUD"]
+[node name="ReadyPrompt" type="Label" parent="ControlsHUD" unique_id=529066413]
 visible = false
 anchors_preset = 5
 anchor_left = 0.5
@@ -250,7 +249,6 @@ offset_top = 18.0
 offset_right = 240.0
 offset_bottom = 50.0
 grow_horizontal = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.94, 0.55, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.1, 1)
 theme_override_constants/outline_size = 6
@@ -259,13 +257,13 @@ text = "HOLD RECEIVE STANCE TO START!  (0/2 READY)"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PauseMenu" type="CanvasLayer" parent="."]
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1699250516]
 process_mode = 3
 layer = 15
 visible = false
 script = ExtResource("13_pause_menu")
 
-[node name="Overlay" type="Control" parent="PauseMenu"]
+[node name="Overlay" type="Control" parent="PauseMenu" unique_id=1280871123]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -273,7 +271,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Dimmer" type="ColorRect" parent="PauseMenu/Overlay"]
+[node name="Dimmer" type="ColorRect" parent="PauseMenu/Overlay" unique_id=82033849]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -282,7 +280,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.02, 0.03, 0.06, 0.65)
 
-[node name="Panel" type="PanelContainer" parent="PauseMenu/Overlay"]
+[node name="Panel" type="PanelContainer" parent="PauseMenu/Overlay" unique_id=2024614161]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -297,38 +295,38 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_match_panel")
 
-[node name="VBox" type="VBoxContainer" parent="PauseMenu/Overlay/Panel"]
+[node name="VBox" type="VBoxContainer" parent="PauseMenu/Overlay/Panel" unique_id=358399898]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="PauseMenu/Overlay/Panel/VBox"]
+[node name="TitleLabel" type="Label" parent="PauseMenu/Overlay/Panel/VBox" unique_id=412130330]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "PAUSED"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="PauseMenu/Overlay/Panel/VBox"]
+[node name="ResumeButton" type="Button" parent="PauseMenu/Overlay/Panel/VBox" unique_id=447993617]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "RESUME  (ESC)"
 
-[node name="RestartButton" type="Button" parent="PauseMenu/Overlay/Panel/VBox"]
+[node name="RestartButton" type="Button" parent="PauseMenu/Overlay/Panel/VBox" unique_id=1765901931]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "RESTART MATCH"
 
-[node name="MainMenuButton" type="Button" parent="PauseMenu/Overlay/Panel/VBox"]
+[node name="MainMenuButton" type="Button" parent="PauseMenu/Overlay/Panel/VBox" unique_id=965050649]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "MAIN MENU"
 
-[node name="ImpactFrames" type="CanvasLayer" parent="."]
+[node name="ImpactFrames" type="CanvasLayer" parent="." unique_id=1078970973]
 layer = 100
 visible = false
 script = ExtResource("14_impact_frames")
 
-[node name="ColorRect" type="ColorRect" parent="ImpactFrames"]
+[node name="ColorRect" type="ColorRect" parent="ImpactFrames" unique_id=1877738245]
 material = SubResource("ShaderMaterial_impact")
 anchors_preset = 15
 anchor_right = 1.0
@@ -337,18 +335,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="LetterboxLayer" type="CanvasLayer" parent="."]
+[node name="LetterboxLayer" type="CanvasLayer" parent="." unique_id=1864691669]
 layer = 101
 visible = false
 
-[node name="TopBar" type="ColorRect" parent="LetterboxLayer"]
+[node name="TopBar" type="ColorRect" parent="LetterboxLayer" unique_id=1395753639]
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="BottomBar" type="ColorRect" parent="LetterboxLayer"]
+[node name="BottomBar" type="ColorRect" parent="LetterboxLayer" unique_id=1245771335]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
