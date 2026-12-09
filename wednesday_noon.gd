@@ -23,7 +23,7 @@ signal score_changed(left_score: int, right_score: int, scoring_side: String)
 signal match_won(winner_side: String, left_score: int, right_score: int)
 signal match_restarted
 
-@export var win_score: int = 12
+@export var win_score: int = 1
 @export var start_on_main_menu: bool = true
 @export var default_game_mode: GameMode = GameMode.VS_BOTS
 @export var menu_camera_y: float = -572.0
@@ -33,6 +33,12 @@ signal match_restarted
 @export var initial_server: String = "LEFT" # "LEFT" or "RIGHT"
 @export var post_hit_ground_delay: float = 0.45
 @export var pre_serve_delay: float = 0.35
+
+@export var space_camera_y: float = -1740.0
+@export var space_rise_sec: float = 1.3
+@export var space_hold_sec: float = 2.2    # total time up in space
+@export var space_reveal_sec: float = 1.0  # fade-in of the new backgrounds (keep <= hold)
+@export var space_fall_sec: float = 1.4
 
 @export_group("Crit & Double Sync")
 @export var sync_window_ms: int = 400
@@ -101,6 +107,10 @@ var tutorial: TutorialController = null
 var _tutorial_prompt: String = ""
 var _tutorial_progress: String = ""
 var _tutorial_skip_button: Button = null
+# Each entry = the nodes (children of Background) revealed for that level, bottom to top
+const LEVEL_NODE_NAMES: Array = [[ "MoonTransition","MoonBackground"]]
+var _level_index: int = -1
+var _reveal_tween: Tween = null
 
 func _process(delta: float) -> void:
 	if _shake_strength > 0.1 and camera and is_instance_valid(camera):
@@ -289,6 +299,7 @@ func _kill_camera_tween() -> void:
 func enter_main_menu(instant: bool = false) -> void:
 	resume_game()
 	_cancel_crit_cinematic()
+	_set_menu_ui_visible(true)
 	_match_generation += 1
 	var gen: int = _match_generation
 	_is_restarting = false
@@ -322,6 +333,7 @@ func enter_main_menu(instant: bool = false) -> void:
 	if instant or not camera:
 		if camera:
 			camera.position.y = menu_camera_y
+		_reset_level()     
 		match_state = MatchState.MAIN_MENU
 		if main_menu and main_menu.has_method("set_interactive"):
 			main_menu.set_interactive(true)
@@ -334,6 +346,7 @@ func enter_main_menu(instant: bool = false) -> void:
 		await _camera_tween.finished
 		if gen != _match_generation:
 			return
+		_reset_level()  
 		match_state = MatchState.MAIN_MENU
 		if main_menu and main_menu.has_method("set_interactive"):
 			main_menu.set_interactive(true)
@@ -1107,13 +1120,26 @@ func _enter_match_over(winner_side: String) -> void:
 			winner_label.text = "RED TEAM WINS!"
 			winner_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.25, 1.0))
 
+	# Level up: any win in 4P, only a Blue win vs bots
+	if game_mode == GameMode.LOCAL_4P or winner_side == "LEFT":
+		var gen: int = _match_generation
+		await _advance_level_with_space_transition(gen)
+		if gen != _match_generation:
+			return
+
 	if match_over_ui:
 		match_over_ui.visible = true
 
 func restart_match() -> void:
 	if _is_restarting:
+		
 		return
 	_is_restarting = true
+	_is_restarting = true
+	_kill_camera_tween()
+	if camera:
+		camera.position.y = court_camera_y
+	_set_menu_ui_visible(true)
 
 	if match_over_ui:
 		match_over_ui.visible = false
@@ -1128,3 +1154,63 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if udp_controller and udp_controller.has_method("kill_python_process"):
 			udp_controller.kill_python_process()
+func _set_menu_ui_visible(v: bool) -> void:
+	if not main_menu:
+		return
+	for n in ["MenuRoot", "CloudsLayer"]:
+		var item := main_menu.get_node_or_null(n) as CanvasItem
+		if item:
+			item.visible = v
+func _get_level_nodes(i: int) -> Array[CanvasItem]:
+	var out: Array[CanvasItem] = []
+	if not background or i < 0 or i >= LEVEL_NODE_NAMES.size():
+		return out
+	for n in LEVEL_NODE_NAMES[i]:
+		var node := background.get_node_or_null(NodePath(n)) as CanvasItem
+		if node:
+			out.append(node)
+	return out
+
+func _prepare_level_nodes() -> void:
+	# Only hide them. Position, scale and layering stay exactly as set in the editor.
+	for i in LEVEL_NODE_NAMES.size():
+		for node in _get_level_nodes(i):
+			node.visible = false
+			node.modulate.a = 1.0
+
+func _reset_level() -> void:
+	_level_index = -1
+	if _reveal_tween and _reveal_tween.is_valid():
+		_reveal_tween.kill()
+	_reveal_tween = null
+	_prepare_level_nodes()
+
+func _advance_level_with_space_transition(gen: int) -> void:
+	var next: int = _level_index + 1
+	if next >= LEVEL_NODE_NAMES.size() or not camera:
+		return
+
+	# 1. menu UI off, 2. camera flies up to space
+	_set_menu_ui_visible(false)
+	_kill_camera_tween()
+	_camera_tween = create_tween()
+	_camera_tween.tween_property(camera, "position:y", space_camera_y, space_rise_sec).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	await _camera_tween.finished
+	if gen != _match_generation:
+		_set_menu_ui_visible(true)
+		return
+
+	# 3. up in space: both moon nodes appear over the old background and old strip
+	_level_index = next
+	for node in _get_level_nodes(next):
+		node.visible = true
+	await get_tree().create_timer(space_hold_sec).timeout
+	if gen != _match_generation:
+		_set_menu_ui_visible(true)
+		return
+
+	# 4. camera drops onto the new scene
+	_camera_tween = create_tween()
+	_camera_tween.tween_property(camera, "position:y", court_camera_y, space_fall_sec).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await _camera_tween.finished
+	_set_menu_ui_visible(true)

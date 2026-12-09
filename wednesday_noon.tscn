@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://dys3q7nij4mnf" path="res://assets/Gemini_Generated_Image_xo3ul5xo3ul5xo3u.jpeg" id="5_ms2ig"]
 [ext_resource type="Texture2D" uid="uid://n7j455osgcn8" path="res://assets/Gemini_Generated_Image_hzpbajhzpbajhzpb.jpeg" id="6_1bnck"]
 [ext_resource type="PackedScene" uid="uid://dy7ln2bivbghy" path="res://bot.tscn" id="6_bmp2p"]
+[ext_resource type="Texture2D" uid="uid://bnt40ypuyfx6m" path="res://assets/moon_level_background.jpeg" id="7_1bnck"]
 [ext_resource type="PackedScene" path="res://player_violet.tscn" id="7_violet"]
 [ext_resource type="PackedScene" path="res://bot_orange.tscn" id="8_orange"]
 [ext_resource type="PackedScene" path="res://scoreboard_drones.tscn" id="9_drones"]
@@ -67,15 +68,25 @@ scale = Vector2(0.7630208, 0.7751323)
 texture = ExtResource("5_ms2ig")
 
 [node name="Sprite2D3" type="Sprite2D" parent="Background" unique_id=579454769]
-position = Vector2(-2, -1746)
+position = Vector2(-1.1920929e-07, -1740.9999)
 scale = Vector2(0.7604167, 0.78174603)
 texture = ExtResource("6_1bnck")
+
+[node name="MoonTransition" type="Sprite2D" parent="Background" unique_id=198253358]
+position = Vector2(2.9999695, -644)
+scale = Vector2(0.7723214, 0.9841269)
+texture = ExtResource("6_1bnck")
+
+[node name="MoonBackground" type="Sprite2D" parent="Background" unique_id=348720361]
+position = Vector2(1.000011, 1.9047546)
+scale = Vector2(0.7820805, 0.7578934)
+texture = ExtResource("7_1bnck")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1666524154]
 position = Vector2(0, -572)
 
 [node name="MainMenu" parent="." unique_id=96892953 instance=ExtResource("11_main_menu")]
-position = Vector2(0, -572)
+position = Vector2(-9, -595)
 
 [node name="Boundaries" type="StaticBody2D" parent="." unique_id=2144994842]
 

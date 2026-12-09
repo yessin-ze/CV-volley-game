@@ -105,6 +105,8 @@ func set_interactive(enabled: bool) -> void:
 		mute_button.disabled = not enabled
 	if tutorial_button:
 		tutorial_button.disabled = not enabled
+ 
+
 func _on_tutorial_pressed() -> void:
 	if not _interactive or has_open_modal():
 		return
