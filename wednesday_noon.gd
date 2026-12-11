@@ -1,7 +1,10 @@
 extends Node2D
 
 const CritVFX = preload("res://crit_vfx.gd")
-
+const BOT_SKINS: Array = [
+	["res://sprites/bot_moon1.png", "res://sprites/bot_moon2.png"],
+	["res://sprites/bot_mars.png", "res://sprites/bot_mars.png"],
+]
 enum MatchState {
 	MAIN_MENU,
 	CAMERA_TRANSITION,
@@ -82,6 +85,8 @@ signal match_restarted
 @onready var letterbox_bottom: ColorRect = get_node_or_null("LetterboxLayer/BottomBar")
 @onready var udp_controller: Node = get_node_or_null("UDPController") if get_node_or_null("UDPController") else get_node_or_null("CVInputManager")
 
+
+var _bot_default_atlas: Dictionary = {}
 var match_state: MatchState = MatchState.MAIN_MENU
 var game_mode: GameMode = GameMode.VS_BOTS
 var left_score: int = 0
@@ -108,7 +113,10 @@ var _tutorial_prompt: String = ""
 var _tutorial_progress: String = ""
 var _tutorial_skip_button: Button = null
 # Each entry = the nodes (children of Background) revealed for that level, bottom to top
-const LEVEL_NODE_NAMES: Array = [[ "MoonTransition","MoonBackground"]]
+const LEVEL_NODE_NAMES:Array = [
+	["MoonBackground", "MoonTransition"],
+	["MarsBackground", "MarsTransition"],
+	["NoosphereBackground", "NoosphereTransition"]]
 var _level_index: int = -1
 var _reveal_tween: Tween = null
 
@@ -131,6 +139,7 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 func _ready() -> void:
+	_capture_default_bot_skins()
 	var t := TutorialController.new()
 	add_child(t)
 	t.prompt_changed.connect(func(txt, hint): print("PROMPT: ", txt, " hint=", hint))
@@ -1179,11 +1188,13 @@ func _prepare_level_nodes() -> void:
 			node.modulate.a = 1.0
 
 func _reset_level() -> void:
+	
 	_level_index = -1
 	if _reveal_tween and _reveal_tween.is_valid():
 		_reveal_tween.kill()
 	_reveal_tween = null
 	_prepare_level_nodes()
+	_apply_bot_skins()
 
 func _advance_level_with_space_transition(gen: int) -> void:
 	var next: int = _level_index + 1
@@ -1202,6 +1213,7 @@ func _advance_level_with_space_transition(gen: int) -> void:
 
 	# 3. up in space: both moon nodes appear over the old background and old strip
 	_level_index = next
+	_apply_bot_skins()
 	for node in _get_level_nodes(next):
 		node.visible = true
 	await get_tree().create_timer(space_hold_sec).timeout
@@ -1214,3 +1226,41 @@ func _advance_level_with_space_transition(gen: int) -> void:
 	_camera_tween.tween_property(camera, "position:y", court_camera_y, space_fall_sec).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await _camera_tween.finished
 	_set_menu_ui_visible(true)
+
+func _capture_default_bot_skins() -> void:
+	for c in [bot1, bot2]:
+		if not c:
+			continue
+		var sprite: AnimatedSprite2D = c.get_node_or_null("AnimatedSprite2D")
+		if not sprite or not sprite.sprite_frames:
+			continue
+		var frames: SpriteFrames = sprite.sprite_frames
+		var names := frames.get_animation_names()
+		if names.size() > 0 and frames.get_frame_count(names[0]) > 0:
+			var t := frames.get_frame_texture(names[0], 0) as AtlasTexture
+			if t:
+				_bot_default_atlas[c] = t.atlas
+
+func _set_character_atlas(c: CharacterBody2D, tex: Texture2D) -> void:
+	var sprite: AnimatedSprite2D = c.get_node_or_null("AnimatedSprite2D")
+	if not sprite or not sprite.sprite_frames:
+		return
+	var frames: SpriteFrames = sprite.sprite_frames
+	for anim_name in frames.get_animation_names():
+		for i in frames.get_frame_count(anim_name):
+			var t := frames.get_frame_texture(anim_name, i) as AtlasTexture
+			if t:
+				t.atlas = tex
+
+func _apply_bot_skins() -> void:
+	var chars: Array = [bot1, bot2]
+	for i in chars.size():
+		var c: CharacterBody2D = chars[i]
+		if not c:
+			continue
+		var tex: Texture2D = _bot_default_atlas.get(c, null)
+		if _level_index >= 0 and game_mode == GameMode.VS_BOTS and not BOT_SKINS.is_empty():
+			var row: Array = BOT_SKINS[mini(_level_index, BOT_SKINS.size() - 1)]
+			tex = load(row[i]) as Texture2D
+		if tex:
+			_set_character_atlas(c, tex)

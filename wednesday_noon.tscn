@@ -6,15 +6,19 @@
 [ext_resource type="Script" uid="uid://bixkaiv4i18c5" path="res://UDPController.gd" id="2_qusjv"]
 [ext_resource type="PackedScene" uid="uid://7duu62d8kyyv" path="res://maker2D.tscn" id="3_5qnjj"]
 [ext_resource type="Texture2D" uid="uid://cmdn4uudgwokj" path="res://assets/mainmenu_background.png" id="4_2oxar"]
+[ext_resource type="Texture2D" uid="uid://cumoycpg6kbce" path="res://assets/court_background.jpeg" id="4_863yo"]
 [ext_resource type="PackedScene" uid="uid://bwapob4ln16cs" path="res://ball.tscn" id="5_3psxe"]
 [ext_resource type="Texture2D" uid="uid://dys3q7nij4mnf" path="res://assets/Gemini_Generated_Image_xo3ul5xo3ul5xo3u.jpeg" id="5_ms2ig"]
 [ext_resource type="Texture2D" uid="uid://n7j455osgcn8" path="res://assets/Gemini_Generated_Image_hzpbajhzpbajhzpb.jpeg" id="6_1bnck"]
 [ext_resource type="PackedScene" uid="uid://dy7ln2bivbghy" path="res://bot.tscn" id="6_bmp2p"]
 [ext_resource type="Texture2D" uid="uid://bnt40ypuyfx6m" path="res://assets/moon_level_background.jpeg" id="7_1bnck"]
+[ext_resource type="Texture2D" uid="uid://g1f11pn0g6h3" path="res://assets/space_to_mars_transition.jpeg" id="7_h8r00"]
 [ext_resource type="PackedScene" path="res://player_violet.tscn" id="7_violet"]
 [ext_resource type="PackedScene" path="res://bot_orange.tscn" id="8_orange"]
+[ext_resource type="Texture2D" uid="uid://sichy5yiwpqy" path="res://assets/mars_level_background.jpeg" id="9_apd17"]
 [ext_resource type="PackedScene" path="res://scoreboard_drones.tscn" id="9_drones"]
 [ext_resource type="PackedScene" path="res://serve_drone.tscn" id="10_serve_drone"]
+[ext_resource type="Texture2D" uid="uid://bxhhwrng575tc" path="res://assets/nooshere_level_background.jpeg" id="11_em2fo"]
 [ext_resource type="PackedScene" uid="uid://3g32w14uioae" path="res://main_menu.tscn" id="11_main_menu"]
 [ext_resource type="PackedScene" uid="uid://cmbomtr0001" path="res://combo_meter.tscn" id="12_combo_meter"]
 [ext_resource type="Script" uid="uid://drt42ojkyjok" path="res://pause_menu.gd" id="13_pause_menu"]
@@ -58,6 +62,11 @@ script = ExtResource("2_qusjv")
 z_index = -10
 texture = ExtResource("2_bg")
 
+[node name="court" type="Sprite2D" parent="Background" unique_id=362616307]
+position = Vector2(1.000011, 1.9047546)
+scale = Vector2(0.7820805, 0.7578934)
+texture = ExtResource("4_863yo")
+
 [node name="Sprite2D" type="Sprite2D" parent="Background" unique_id=1833396622]
 position = Vector2(0, -574)
 texture = ExtResource("4_2oxar")
@@ -77,10 +86,30 @@ position = Vector2(2.9999695, -644)
 scale = Vector2(0.7723214, 0.9841269)
 texture = ExtResource("6_1bnck")
 
+[node name="MarsTransition" type="Sprite2D" parent="Background" unique_id=988215478]
+position = Vector2(2.9999695, -644)
+scale = Vector2(0.7723214, 0.9841269)
+texture = ExtResource("7_h8r00")
+
+[node name="NoosphereTransition" type="Sprite2D" parent="Background" unique_id=799753352]
+position = Vector2(2.9999695, -644)
+scale = Vector2(0.7723214, 0.9841269)
+texture = ExtResource("6_1bnck")
+
 [node name="MoonBackground" type="Sprite2D" parent="Background" unique_id=348720361]
 position = Vector2(1.000011, 1.9047546)
 scale = Vector2(0.7820805, 0.7578934)
 texture = ExtResource("7_1bnck")
+
+[node name="MarsBackground" type="Sprite2D" parent="Background" unique_id=1966370515]
+position = Vector2(1.000011, 1.9047546)
+scale = Vector2(0.7820805, 0.7578934)
+texture = ExtResource("9_apd17")
+
+[node name="NoosphereBackground" type="Sprite2D" parent="Background" unique_id=1242216075]
+position = Vector2(1.000011, 1.9047546)
+scale = Vector2(0.7820805, 0.7578934)
+texture = ExtResource("11_em2fo")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1666524154]
 position = Vector2(0, -572)
