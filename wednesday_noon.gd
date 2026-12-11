@@ -4,7 +4,9 @@ const CritVFX = preload("res://crit_vfx.gd")
 const BOT_SKINS: Array = [
 	["res://sprites/bot_moon1.png", "res://sprites/bot_moon2.png"],
 	["res://sprites/bot_mars.png", "res://sprites/bot_mars.png"],
+	["res://sprites/bot_noosphere1.png", "res://sprites/bot_noosphere2.png"]
 ]
+
 enum MatchState {
 	MAIN_MENU,
 	CAMERA_TRANSITION,
