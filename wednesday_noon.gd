@@ -5,7 +5,43 @@ const BOT_SKINS: Array = [
 	["res://sprites/bot_moon1.png", "res://sprites/bot_moon2.png"],
 	["res://sprites/bot_mars.png", "res://sprites/bot_mars.png"],
 	["res://sprites/bot_noosphere1.png", "res://sprites/bot_noosphere2.png"]
+	
 ]
+const LevelMusicScript = preload("res://level_music.gd")
+var level_music: AudioStreamPlayer = null
+# Per level: [move_speed_scale, reaction_delay_sec, tracking_error_px,
+#             block_chance, spike_miss_chance, double_block_chance]
+const BOT_DIFFICULTY: Array = [
+	[0.82, 0.18, 20.0, 0.55, 0.13, 0.30],  # Moon
+	[0.92, 0.13, 14.0, 0.62, 0.08, 0.40],  # Mars
+	[1.00, 0.08,  8.0, 0.70, 0.04, 0.55],  # Noosphere
+]
+var _default_bot_stats: Dictionary = {}   # bot node -> its Inspector values (Earth)
+var _default_double_block: float = 0.25
+
+func _capture_default_bot_stats() -> void:
+	_default_double_block = bot_double_block_chance
+	for c in [bot1, bot2]:
+		if c:
+			_default_bot_stats[c] = [c.bot_move_speed_scale, c.bot_reaction_delay_sec,
+					c.bot_tracking_error_px, c.bot_block_chance, c.bot_spike_miss_chance]
+
+func _apply_bot_difficulty() -> void:
+	var row: Array = []
+	if _level_index >= 0 and game_mode == GameMode.VS_BOTS and not BOT_DIFFICULTY.is_empty():
+		row = BOT_DIFFICULTY[mini(_level_index, BOT_DIFFICULTY.size() - 1)]
+	for c in [bot1, bot2]:
+		if not c:
+			continue
+		var s: Array = row if not row.is_empty() else _default_bot_stats.get(c, [])
+		if s.size() < 5:
+			continue
+		c.bot_move_speed_scale = s[0]
+		c.bot_reaction_delay_sec = s[1]
+		c.bot_tracking_error_px = s[2]
+		c.bot_block_chance = s[3]
+		c.bot_spike_miss_chance = s[4]
+	bot_double_block_chance = row[5] if not row.is_empty() else _default_double_block
 
 enum MatchState {
 	MAIN_MENU,
@@ -28,6 +64,7 @@ signal score_changed(left_score: int, right_score: int, scoring_side: String)
 signal match_won(winner_side: String, left_score: int, right_score: int)
 signal match_restarted
 
+@export var alien_extra_hold_sec: float = 1.0  # extra time in space for the encounter
 @export var win_score: int = 1
 @export var start_on_main_menu: bool = true
 @export var default_game_mode: GameMode = GameMode.VS_BOTS
@@ -141,6 +178,9 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 func _ready() -> void:
+	level_music = LevelMusicScript.new()
+	add_child(level_music)
+	level_music.play_level(-1)
 	_capture_default_bot_skins()
 	var t := TutorialController.new()
 	add_child(t)
@@ -1197,6 +1237,11 @@ func _reset_level() -> void:
 	_reveal_tween = null
 	_prepare_level_nodes()
 	_apply_bot_skins()
+	var rescue_node: Node = background.get_node_or_null("RescueShip") if background else null
+	if rescue_node and rescue_node.has_method("reset"):
+		rescue_node.reset()
+	if level_music:
+		level_music.play_level(-1)
 
 func _advance_level_with_space_transition(gen: int) -> void:
 	var next: int = _level_index + 1
@@ -1215,10 +1260,25 @@ func _advance_level_with_space_transition(gen: int) -> void:
 
 	# 3. up in space: both moon nodes appear over the old background and old strip
 	_level_index = next
+	if level_music:
+		level_music.play_level(_level_index)
 	_apply_bot_skins()
 	for node in _get_level_nodes(next):
 		node.visible = true
-	await get_tree().create_timer(space_hold_sec).timeout
+	var hold: float = space_hold_sec
+	if next == 1:  # Moon -> Mars: the alien saucer buzzes the astronaut
+		var ship: Node = background.get_node_or_null("AlienShip") if background else null
+		var astro: Node2D = background.get_node_or_null("Astronaut") if background else null
+		if ship and astro and ship.has_method("fly_past"):
+			ship.fly_past(astro)
+			hold += alien_extra_hold_sec
+	elif next == 2:  # Mars -> Noosphere: the alien comes back for the astronaut
+		var rescue: Node = background.get_node_or_null("RescueShip") if background else null
+		var astro2: Node2D = background.get_node_or_null("Astronaut") if background else null
+		if rescue and astro2 and rescue.has_method("rescue"):
+			var dur: float = rescue.rescue(astro2)
+			hold = maxf(hold, dur + 0.2)
+	await get_tree().create_timer(hold).timeout
 	if gen != _match_generation:
 		_set_menu_ui_visible(true)
 		return

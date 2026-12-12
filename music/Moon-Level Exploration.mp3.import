@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://da3k3607jupol"
+path="res://.godot/imported/Moon-Level Exploration.mp3-94389d8594d5e2a6dd774a568a55e476.mp3str"
+
+[deps]
+
+source_file="res://music/Moon-Level Exploration.mp3"
+dest_files=["res://.godot/imported/Moon-Level Exploration.mp3-94389d8594d5e2a6dd774a568a55e476.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

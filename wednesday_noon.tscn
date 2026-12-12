@@ -21,9 +21,15 @@
 [ext_resource type="Texture2D" uid="uid://bxhhwrng575tc" path="res://assets/nooshere_level_background.jpeg" id="11_em2fo"]
 [ext_resource type="PackedScene" uid="uid://3g32w14uioae" path="res://main_menu.tscn" id="11_main_menu"]
 [ext_resource type="PackedScene" uid="uid://cmbomtr0001" path="res://combo_meter.tscn" id="12_combo_meter"]
+[ext_resource type="Texture2D" uid="uid://cqlc5bbsji8ai" path="res://sprites/totally_not_karim.png" id="12_yi77m"]
 [ext_resource type="Script" uid="uid://drt42ojkyjok" path="res://pause_menu.gd" id="13_pause_menu"]
+[ext_resource type="Script" uid="uid://kvfi2um34pcx" path="res://drifting_astronaut.gd" id="13_vb152"]
+[ext_resource type="Texture2D" uid="uid://c2phc5y8ncerh" path="res://sprites/ufo.png" id="14_avtc2"]
 [ext_resource type="Script" uid="uid://1wk27c68q0kr" path="res://impact_frames.gd" id="14_impact_frames"]
+[ext_resource type="Script" uid="uid://c2cgb3lcj6hlv" path="res://alien_ship.gd" id="14_vb152"]
 [ext_resource type="Shader" uid="uid://cj8uo0b2asjbu" path="res://impact_frames.gdshader" id="15_impact_shader"]
+[ext_resource type="Texture2D" uid="uid://drwu0wv2m8bt1" path="res://sprites/ufo_antronaut.png" id="16_w0ecq"]
+[ext_resource type="Script" uid="uid://pbnh0qvuo6ba" path="res://rescue_ship.gd" id="17_b1do5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1024, 40)
@@ -54,6 +60,35 @@ shader_parameter/threshold = 0.52
 
 [node name="wednesday-noon" type="Node2D" unique_id=734765837]
 script = ExtResource("1_xfcnk")
+alien_extra_hold_sec = null
+win_score = null
+start_on_main_menu = null
+default_game_mode = null
+menu_camera_y = null
+court_camera_y = null
+camera_drop_duration = null
+show_intro_scoreboard = null
+initial_server = null
+post_hit_ground_delay = null
+pre_serve_delay = null
+space_camera_y = null
+space_rise_sec = null
+space_hold_sec = null
+space_reveal_sec = null
+space_fall_sec = null
+sync_window_ms = null
+crit_speed_multiplier = null
+crit_hitstop_sec = null
+post_contact_grace_ms = null
+bot_double_block_chance = null
+crit_slowmo_time_scale = null
+crit_slowmo_duration_sec = null
+crit_time_restore_sec = null
+crit_camera_zoom = null
+crit_bg_dim_color = null
+crit_letterbox_height = null
+crit_shake_strength = null
+clash_shake_strength = null
 
 [node name="UDPController" type="Node2D" parent="." unique_id=2096226405]
 script = ExtResource("2_qusjv")
@@ -70,6 +105,8 @@ texture = ExtResource("4_863yo")
 [node name="Sprite2D" type="Sprite2D" parent="Background" unique_id=1833396622]
 position = Vector2(0, -574)
 texture = ExtResource("4_2oxar")
+
+[node name="Node2D" type="Node2D" parent="Background/Sprite2D" unique_id=1784829828]
 
 [node name="Sprite2D2" type="Sprite2D" parent="Background" unique_id=876706482]
 position = Vector2(-2.0000005, -1157)
@@ -110,6 +147,27 @@ texture = ExtResource("9_apd17")
 position = Vector2(1.000011, 1.9047546)
 scale = Vector2(0.7820805, 0.7578934)
 texture = ExtResource("11_em2fo")
+
+[node name="Astronaut" type="Sprite2D" parent="Background" unique_id=1025414057]
+position = Vector2(-37.99991, -1738.9999)
+scale = Vector2(0.14699073, 0.14149316)
+texture = ExtResource("12_yi77m")
+script = ExtResource("13_vb152")
+bounds = Rect2(-460, -1845, 920, 230)
+speed_range = Vector2(50, 100.065)
+
+[node name="AlienShip" type="Sprite2D" parent="Background" unique_id=2119828534]
+position = Vector2(-879.6608, -1832.7708)
+scale = Vector2(0.16235678, 0.1592579)
+texture = ExtResource("14_avtc2")
+script = ExtResource("14_vb152")
+
+[node name="RescueShip" type="Sprite2D" parent="Background" unique_id=289691738]
+position = Vector2(-881, -1661.0001)
+scale = Vector2(0.16493055, 0.16782406)
+texture = ExtResource("14_avtc2")
+script = ExtResource("17_b1do5")
+texture_with_astronaut = ExtResource("16_w0ecq")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1666524154]
 position = Vector2(0, -572)
