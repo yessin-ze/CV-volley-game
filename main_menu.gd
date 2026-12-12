@@ -30,7 +30,7 @@ var _cloud_speeds: Array[float] = [14.0, 9.0, 18.0, 11.0, 15.0]
 func _ready() -> void:
 	if logo_container:
 		_logo_base_y = logo_container.position.y
-
+	
 	_build_mute_icons()
 	_sync_mute_from_audio_bus()
 	_update_mute_button_visual()
@@ -52,6 +52,16 @@ func _ready() -> void:
 		about_close.pressed.connect(close_modals)
 
 	close_modals()
+	for b in find_children("*", "Button", true, false):
+		(b as Button).pressed.connect(func() -> void: Sfx.play("menu_click"))
+	var volume_panel := Sfx.make_volume_panel(11, 110.0)
+	$MenuRoot.add_child(volume_panel)
+	volume_panel.position = Vector2(770.0, 22.0)
+	var vbox: Node = get_node_or_null("Overlay/Panel/VBox")
+	if vbox:
+		var row := Sfx.make_music_row()
+		vbox.add_child(row)
+		vbox.move_child(row, 1)
 
 func _process(delta: float) -> void:
 	_elapsed += delta

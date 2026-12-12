@@ -15,6 +15,10 @@ run/main_scene="res://wednesday_noon.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Sfx="*res://sfx.gd"
+
 [display]
 
 window/size/viewport_width=1024

@@ -7,6 +7,7 @@ const BOT_SKINS: Array = [
 	["res://sprites/bot_noosphere1.png", "res://sprites/bot_noosphere2.png"]
 	
 ]
+
 const LevelMusicScript = preload("res://level_music.gd")
 var level_music: AudioStreamPlayer = null
 # Per level: [move_speed_scale, reaction_delay_sec, tracking_error_px,
@@ -178,7 +179,9 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 func _ready() -> void:
-	level_music = LevelMusicScript.new()
+	Sfx.attach(ball, _get_all_characters(), serve_drone)
+	score_changed.connect(func(_l, _r, _s) -> void: Sfx.play("scored"))
+	level_music = LevelMusicScript.new()	
 	add_child(level_music)
 	level_music.play_level(-1)
 	_capture_default_bot_skins()
@@ -899,6 +902,7 @@ func _hide_letterbox(duration: float = 0.25) -> void:
 	)
 
 func on_double_block_clash(clash_pos: Vector2) -> void:
+	Sfx.play("critclash")
 	# Explosive opposing spark burst + shockwave + 2-frame impact flash + medium camera shake
 	CritVFX.spawn_radial_burst(
 		self,
@@ -922,6 +926,7 @@ func perform_crit_cinematic(team_id: String, spiker: CharacterBody2D, ball_node:
 	_crit_cinematic_id += 1
 	var my_id: int = _crit_cinematic_id
 	var gen: int = _match_generation
+	Sfx.play("critcharge")
 	var saved_rally_id: int = ball_node.rally_id if ("rally_id" in ball_node) else 0
 	_crit_cinematic_active = true
 
@@ -1177,7 +1182,10 @@ func _enter_match_over(winner_side: String) -> void:
 		await _advance_level_with_space_transition(gen)
 		if gen != _match_generation:
 			return
-
+	if game_mode == GameMode.VS_BOTS and winner_side != "LEFT":
+		Sfx.play("failure")
+	else:
+		Sfx.play("victory")
 	if match_over_ui:
 		match_over_ui.visible = true
 
@@ -1251,6 +1259,7 @@ func _advance_level_with_space_transition(gen: int) -> void:
 	# 1. menu UI off, 2. camera flies up to space
 	_set_menu_ui_visible(false)
 	_kill_camera_tween()
+	Sfx.play("woosh")
 	_camera_tween = create_tween()
 	_camera_tween.tween_property(camera, "position:y", space_camera_y, space_rise_sec).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	await _camera_tween.finished
@@ -1284,6 +1293,7 @@ func _advance_level_with_space_transition(gen: int) -> void:
 		return
 
 	# 4. camera drops onto the new scene
+	Sfx.play("woosh")
 	_camera_tween = create_tween()
 	_camera_tween.tween_property(camera, "position:y", court_camera_y, space_fall_sec).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await _camera_tween.finished

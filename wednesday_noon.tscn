@@ -60,35 +60,6 @@ shader_parameter/threshold = 0.52
 
 [node name="wednesday-noon" type="Node2D" unique_id=734765837]
 script = ExtResource("1_xfcnk")
-alien_extra_hold_sec = null
-win_score = null
-start_on_main_menu = null
-default_game_mode = null
-menu_camera_y = null
-court_camera_y = null
-camera_drop_duration = null
-show_intro_scoreboard = null
-initial_server = null
-post_hit_ground_delay = null
-pre_serve_delay = null
-space_camera_y = null
-space_rise_sec = null
-space_hold_sec = null
-space_reveal_sec = null
-space_fall_sec = null
-sync_window_ms = null
-crit_speed_multiplier = null
-crit_hitstop_sec = null
-post_contact_grace_ms = null
-bot_double_block_chance = null
-crit_slowmo_time_scale = null
-crit_slowmo_duration_sec = null
-crit_time_restore_sec = null
-crit_camera_zoom = null
-crit_bg_dim_color = null
-crit_letterbox_height = null
-crit_shake_strength = null
-clash_shake_strength = null
 
 [node name="UDPController" type="Node2D" parent="." unique_id=2096226405]
 script = ExtResource("2_qusjv")

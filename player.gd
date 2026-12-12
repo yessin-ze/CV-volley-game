@@ -671,6 +671,7 @@ func apply_hit_to_ball() -> void:
 			return
 		# Double Block Counter: neutralize crit & rebound cleanly back over the net!
 		has_hit_current_ball = true
+		ball_contacted.emit(player_id, hit_type) 
 		find_teammate()
 		if teammate and is_instance_valid(teammate):
 			teammate.has_hit_current_ball = false
@@ -696,6 +697,7 @@ func apply_hit_to_ball() -> void:
 		return
 		
 	has_hit_current_ball = true
+	ball_contacted.emit(player_id, hit_type)
 	# Reset teammate's hit flag so teammate is ready to hit the next ball!
 	find_teammate()
 	if teammate and is_instance_valid(teammate):
@@ -752,6 +754,7 @@ func apply_hit_to_ball() -> void:
 	trigger_team_swap(hit_type)
 
 func _trigger_guard_break_stagger(is_on_left: bool) -> void:
+	Sfx.play("guardbreak")
 	# Guard-break shatter/knockback spark burst + brief red/orange flash + knockback
 	CritVFX.spawn_radial_burst(
 		get_parent(),

@@ -63,6 +63,7 @@ func _process(delta: float) -> void:
 
 ## Called by the alien ship on a near miss: shoves the astronaut and sets it tumbling.
 func startle(from_pos: Vector2, ship_dir: float = 1.0) -> void:
+	Sfx.play("bonk")
 	var away: Vector2 = (global_position - from_pos) + Vector2(ship_dir * 60.0, 0.0)
 	if away.length() < 1.0:
 		away = Vector2(ship_dir, 1.0)

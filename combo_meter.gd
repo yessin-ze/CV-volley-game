@@ -121,6 +121,7 @@ func _play_flash_and_settle(flash_anim: String, final_anim: String, my_id: int) 
 func _play_s_sequence(my_id: int) -> void:
 	if not anim:
 		return
+	Sfx.play("sreached")
 	# 1. White flash
 	anim.play("tier_s_flash")
 	await get_tree().create_timer(flash_duration).timeout

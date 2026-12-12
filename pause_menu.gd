@@ -19,6 +19,12 @@ func _ready() -> void:
 	if main_menu_button and not main_menu_button.pressed.is_connected(_on_main_menu_pressed):
 		main_menu_button.pressed.connect(_on_main_menu_pressed)
 
+	var vbox: Node = get_node_or_null("Overlay/Panel/VBox")
+	if vbox:
+		var panel := Sfx.make_volume_panel(14, 200.0)
+		vbox.add_child(panel)
+		vbox.move_child(panel, 1)
+
 func open_menu() -> void:
 	visible = true
 	if resume_button:

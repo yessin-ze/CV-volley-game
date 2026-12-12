@@ -37,6 +37,7 @@ func fly_past(target: Node2D) -> void:
 	global_position = Vector2(x_start, _base_y)
 	rotation = 0.07 * _dir
 	visible = true
+	Sfx.play("ufo")
 	set_process(true)
 	_t = 0.0
 	_tween = create_tween()

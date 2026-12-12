@@ -58,6 +58,7 @@ func rescue(target: Node2D) -> float:
 	rotation = 0.0
 	_t = 0.0
 	visible = true
+	Sfx.play("ufo")
 	set_process(true)
 
 	_tween = create_tween()
@@ -82,6 +83,7 @@ func _approach(t: float) -> void:
 
 
 func _start_beam() -> void:
+	Sfx.play("suck")
 	if not _target or not is_instance_valid(_target):
 		return
 	_target.set_process(false)   # the astronaut stops drifting: caught by the beam

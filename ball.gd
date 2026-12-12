@@ -117,6 +117,7 @@ func prepare_for_carry() -> void:
 #   - Normal Spike: flight_time = 0.9s
 #   - Crit Spike: flight_time = 0.45s
 func launch_to(target_pos: Vector2, flight_time: float, crit: bool = false, shot_type: String = "", hitter_side: String = "") -> void:
+	if crit: Sfx.play("crit")
 	visible = true
 	is_active = true
 	is_crit_spike = crit
@@ -201,6 +202,7 @@ func trigger_crit_hitstop(hitstop_sec: float = 0.35) -> void:
 func ignite_crit_shot(speed_multiplier: float = 2.0, hitstop_sec: float = 0.35) -> void:
 	if not is_active and velocity == Vector2.ZERO:
 		return
+	Sfx.play("crit")
 	is_crit_shot = true
 	is_crit_spike = true
 	is_spiked = true
